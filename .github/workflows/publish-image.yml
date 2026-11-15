@@ -41,6 +41,7 @@ jobs:
         run: npm run build
         env:
           DATABASE_URL: postgresql://build:build@127.0.0.1:5432/build?schema=public
+          NEXT_PUBLIC_APP_URL: https://update.kcmsc.edu.bd
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
