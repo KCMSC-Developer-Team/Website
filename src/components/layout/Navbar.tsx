@@ -117,10 +117,18 @@ export function Navbar({ locale }: { locale: Locale }) {
         },
         {
           href: "teachers",
-          label: text("Teachers & Staff", "শিক্ষক ও কর্মচারী"),
+          label: text("Teachers", "শিক্ষক"),
           description: text(
-            "Meet the people who support our students.",
-            "শিক্ষার্থীদের পাশে থাকা মানুষদের জানুন।",
+            "Meet the educators who guide our students.",
+            "শিক্ষার্থীদের পথ দেখানো শিক্ষকদের জানুন।",
+          ),
+        },
+        {
+          href: "staffs",
+          label: text("Staff", "কর্মচারী"),
+          description: text(
+            "Meet the administrative and support team.",
+            "প্রশাসনিক ও সহায়তাকারী দলের সঙ্গে পরিচিত হন।",
           ),
         },
       ],
