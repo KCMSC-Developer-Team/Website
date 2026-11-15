@@ -4,6 +4,7 @@ import { isLocale, type Locale } from "@/i18n/config";
 import AcademicCalendar from "@/components/content/AcademicCalendar";
 import { SubpageHero } from "@/components/subpage/SubpageKit";
 import { uniformPdfUrl } from "@/content/uniform";
+import { syllabusDownloadSections } from "@/content/syllabus";
 
 type Item = {
   title: string;
@@ -11,6 +12,7 @@ type Item = {
   href?: string;
   label?: string;
   external?: boolean;
+  download?: boolean;
 };
 type PageContent = {
   kicker: string;
@@ -317,10 +319,12 @@ const content: Record<string, Record<Locale, PageContent>> = {
               title: "Dress Code Details",
               body: "The official school dress code details as a PDF. The uniform page also lists the approved tailors.",
               href: uniformPdfUrl,
+              download: true,
               label: "Download PDF",
             },
           ],
         },
+        ...syllabusDownloadSections("en"),
         {
           title: "Teachers & staff",
           body: "Administrative forms for KCMSC teachers and staff.",
@@ -388,10 +392,12 @@ const content: Record<string, Record<Locale, PageContent>> = {
               title: "স্কুল ড্রেসের বিবরণ",
               body: "স্কুল ড্রেসের সরকারি বিবরণী PDF আকারে। ড্রেস তৈরির অনুমোদিত দর্জির তথ্য স্কুল ড্রেসের পাতায় পাওয়া যাবে।",
               href: uniformPdfUrl,
+              download: true,
               label: "ডাউনলোড (PDF)",
             },
           ],
         },
+        ...syllabusDownloadSections("bn"),
         {
           title: "শিক্ষক ও কর্মচারী",
           body: "KCMSC-এর শিক্ষক ও কর্মচারীদের প্রশাসনিক ফর্ম।",
@@ -562,6 +568,18 @@ export function InstitutionalLanding({
     const className =
       "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#08664D] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#064F3C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#08664D]";
     const label = item.label || (bn ? "আরও জানুন" : "Learn more");
+    if (item.download) {
+      return (
+        <a
+          href={item.href}
+          download
+          className={className}
+        >
+          {item.label || (bn ? "ডাউনলোড" : "Download")}
+          <span aria-hidden="true">↓</span>
+        </a>
+      );
+    }
     return item.external ? (
       <a
         href={item.href}

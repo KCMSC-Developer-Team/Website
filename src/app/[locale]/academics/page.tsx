@@ -6,6 +6,7 @@ import { prisma } from "@/lib/db";
 import { Reveal } from "@/components/home/Reveal";
 import { SubpageHero, SubpageIntro } from "@/components/subpage/SubpageKit";
 import { AchievementTicker } from "@/components/achievements/AchievementTicker";
+import { syllabusGroups } from "@/content/syllabus";
 
 type Entry = {
   year: string;
@@ -671,6 +672,46 @@ export default async function AcademicsPage({
               </div>
             </div>
           </Reveal>
+        </div>
+      </section>
+
+      {/* =====================================================
+          SYLLABUS (shared source with the Downloads library)
+      ===================================================== */}
+      <section className="pb-20 lg:pb-28" aria-labelledby="syllabus-heading">
+        <div className="mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-10">
+          <SubpageIntro
+            kicker={locale === "bn" ? "সিলেবাস" : "Syllabus"}
+            title={locale === "bn" ? "একাডেমিক সিলেবাস ২০২৫।" : "Academic syllabus 2025."}
+            body={
+              locale === "bn"
+                ? "প্রতিটি শ্রেণির সিলেবাস বাংলা বা ইংরেজি ভার্সনে ডাউনলোড করুন।"
+                : "Download the syllabus for each class, in the Bangla or English Version."
+            }
+          />
+
+          <div className="mt-12 grid gap-10 md:grid-cols-2">
+            {syllabusGroups.map((group) => (
+              <div key={group.id}>
+                <h3 className="font-heading text-2xl text-[#124c36]">
+                  {locale === "bn" ? group.titleBn : group.titleEn}
+                </h3>
+                <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                  {group.items.map((item) => (
+                    <a
+                      key={item.href}
+                      href={item.href}
+                      download
+                      className="kc-sub-panel flex items-center justify-between gap-4 px-5 py-4 font-medium text-[#124c36] hover:text-[#176b45]"
+                    >
+                      <span>{locale === "bn" ? item.labelBn : item.label}</span>
+                      <span aria-hidden="true" className="text-[#1f8a5b]">↓</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

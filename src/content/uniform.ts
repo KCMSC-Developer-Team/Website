@@ -3,8 +3,8 @@
  * uniform page (/admissions/uniform) and for the Downloads library entry,
  * so the text and PDF path are never duplicated.
  *
- * The PDF is served from public/kcmsc/downloads/. Place the file there with
- * this exact name: dress-code-details.pdf
+ * The PDF lives in public/kcmsc/downloads/ with this exact name:
+ *   dress-code-details.pdf
  */
 
 export const uniformPdfUrl = "/kcmsc/downloads/dress-code-details.pdf";
