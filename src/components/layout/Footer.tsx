@@ -27,6 +27,7 @@ export function Footer({ locale }: { locale: Locale }) {
       links: [
         [isBangla ? "আমাদের গল্প" : "Our story", "about"],
         [isBangla ? "নেতৃত্বের বার্তা" : "Leadership messages", "leadership-messages"],
+        [isBangla ? "নেতৃত্ব ও ট্রাস্টি" : "Leadership & trustees", "about/leadership"],
         [isBangla ? "একাডেমিক" : "Academics", "academics"],
       ] as const,
     },

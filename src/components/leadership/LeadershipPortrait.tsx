@@ -32,8 +32,14 @@ export function LeadershipPortrait({ src, alt, label }: LeadershipPortraitProps)
         </div>
       )}
 
-      <div className="absolute left-5 top-5 grid h-10 w-10 place-items-center bg-[#176b45] text-[12px] font-medium tracking-[.14em] text-white">
-        KC
+      <div className="absolute left-3 top-3 grid h-11 w-11 place-items-center rounded-xl bg-white/95 p-1 shadow-sm">
+        <Image
+          src="/kcmsc/kcmsc-logo.png"
+          alt="KC Model School & College crest"
+          width={36}
+          height={36}
+          className="h-9 w-9 object-contain"
+        />
       </div>
     </div>
   );

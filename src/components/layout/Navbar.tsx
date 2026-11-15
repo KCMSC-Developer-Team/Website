@@ -108,6 +108,14 @@ export function Navbar({ locale }: { locale: Locale }) {
           ),
         },
         {
+          href: "about/leadership",
+          label: text("Leadership & Trustees", "নেতৃত্ব ও ট্রাস্টি"),
+          description: text(
+            "Administration, advisors and the trustee board.",
+            "প্রশাসন, উপদেষ্টা ও ট্রাস্টি বোর্ড।",
+          ),
+        },
+        {
           href: "teachers",
           label: text("Teachers & Staff", "শিক্ষক ও কর্মচারী"),
           description: text(
