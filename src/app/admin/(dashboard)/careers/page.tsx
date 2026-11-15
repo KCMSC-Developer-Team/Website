@@ -25,7 +25,7 @@ export default async function CareersListPage() {
           <h1 className="mt-1 font-heading text-2xl text-ink">Careers</h1>
 
           <p className="mt-1 text-sm text-ink-muted">
-            Post vacancies with an image, description, dates and an apply link.
+            Post vacancies with an image, publish date, deadline and an apply link.
           </p>
         </div>
 
@@ -87,10 +87,6 @@ export default async function CareersListPage() {
                     Published {formatDate(career.publishedAt ?? career.createdAt)} · Deadline{" "}
                     {career.deadline ? formatDate(career.deadline) : "until further notice"}
                     {career.applyUrl ? " · Apply link set" : " · No apply link"}
-                  </p>
-
-                  <p className="mt-2 line-clamp-2 max-w-2xl text-xs leading-5 text-ink-muted">
-                    {career.descriptionEn.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()}
                   </p>
                 </div>
               </div>

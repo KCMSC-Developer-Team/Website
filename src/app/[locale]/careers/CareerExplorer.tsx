@@ -6,8 +6,6 @@ type CareerItem = {
   id: string;
   titleEn: string;
   titleBn: string;
-  descriptionEn: string;
-  descriptionBn: string;
   imageData: string | null;
   publishedAt: Date | string | null;
   createdAt: Date | string;
@@ -20,8 +18,6 @@ type Props = {
   locale: "en" | "bn";
   emptyMessage: string;
 };
-
-const FALLBACK_IMAGE = "/kcmsc/hero/kcmsc-building.jpg";
 
 function formatDate(value: Date | string | null, locale: "en" | "bn") {
   if (!value) return null;
@@ -37,15 +33,12 @@ function deadlineLabel(deadline: Date | string | null, locale: "en" | "bn") {
   return formatDate(deadline, locale);
 }
 
+// A deadline date is valid until the end of that calendar day (UTC, matching the server).
 function hasDeadlinePassed(deadline: Date | string | null) {
   if (!deadline) return false;
   const end = new Date(deadline);
   end.setUTCHours(23, 59, 59, 999);
   return new Date() > end;
-}
-
-function plainText(html: string) {
-  return html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 }
 
 export default function CareerExplorer({ careers, locale, emptyMessage }: Props) {
@@ -69,6 +62,61 @@ export default function CareerExplorer({ careers, locale, emptyMessage }: Props)
 
   const publishedLabel = isBn ? "প্রকাশের তারিখ" : "Published";
   const deadlineText = isBn ? "শেষ তারিখ" : "Deadline";
+
+  const openCareers = careers?.filter((career) => !hasDeadlinePassed(career.deadline)) ?? [];
+  const closedCareers = careers?.filter((career) => hasDeadlinePassed(career.deadline)) ?? [];
+  const total = careers?.length ?? 0;
+
+  function renderCards(items: CareerItem[], closed: boolean) {
+    return (
+      <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+        {items.map((career) => {
+          const title = isBn ? career.titleBn : career.titleEn;
+          const published = formatDate(career.publishedAt ?? career.createdAt, locale);
+          return (
+            <article
+              key={career.id}
+              className={`kc-job-card group flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-[#fffdf8] transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_55px_rgba(18,76,54,0.10)] ${
+                closed ? "border-[#e4e2d8] opacity-80 hover:border-[#d9d8cf]" : "border-[#d9d8cf] hover:border-[#b7c6b8]"
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => setSelectedId(career.id)}
+                aria-label={`${isBn ? "বিস্তারিত দেখুন" : "View details for"} ${title}`}
+                className="block w-full px-5 pt-6 text-left sm:px-6 sm:pt-7"
+              >
+                <h3 className="font-heading text-2xl leading-tight text-[#124c36] transition-colors group-hover:text-[#176b45] sm:text-3xl">
+                  {title}
+                </h3>
+              </button>
+
+              <div className="flex flex-1 flex-col p-5 pt-5 sm:p-6 sm:pt-5">
+                <dl className="grid grid-cols-2 gap-4 border-t border-[#e7e5dc] pt-4">
+                  <div>
+                    <dt className="text-[12px] font-semibold uppercase tracking-[0.15em] text-[#858a80]">{publishedLabel}</dt>
+                    <dd className="mt-1 text-xs font-medium text-[#37483c]">{published ?? "—"}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[12px] font-semibold uppercase tracking-[0.15em] text-[#858a80]">{deadlineText}</dt>
+                    <dd className="mt-1 text-xs font-medium text-[#37483c]">{deadlineLabel(career.deadline, locale)}</dd>
+                  </div>
+                </dl>
+
+                <button
+                  type="button"
+                  onClick={() => setSelectedId(career.id)}
+                  className="mt-5 inline-flex min-h-10 w-fit items-center gap-3 rounded-full bg-[#176b45] px-4 text-xs font-semibold text-white transition hover:bg-[#124c36] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176b45]"
+                >
+                  {isBn ? "বিস্তারিত" : "View role"}<span aria-hidden="true">↗</span>
+                </button>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    );
+  }
 
   return (
     <>
@@ -107,8 +155,8 @@ export default function CareerExplorer({ careers, locale, emptyMessage }: Props)
               <p className="text-[12px] font-semibold uppercase tracking-[0.22em] text-[#e0d09b]">
                 {isBn ? "একসঙ্গে এগিয়ে চলি" : "GROW WITH US"}
               </p>
-              <p className="mt-5 font-heading text-5xl leading-none">{String(careers?.length ?? 0).padStart(2, "0")}</p>
-              <p className="mt-2 text-xs text-white/70">{isBn ? "প্রকাশিত পদ" : "open opportunities"}</p>
+              <p className="mt-5 font-heading text-5xl leading-none">{String(openCareers.length).padStart(2, "0")}</p>
+              <p className="mt-2 text-xs text-white/70">{isBn ? "খোলা আবেদন" : "open applications"}</p>
               <div className="my-6 h-px bg-white/20" />
               <p className="font-heading text-2xl leading-snug">{isBn ? "শিক্ষার ভবিষ্যৎ মানুষই গড়ে।" : "Education moves forward because people do."}</p>
               <p className="mt-3 text-xs leading-6 text-white/65">
@@ -124,66 +172,41 @@ export default function CareerExplorer({ careers, locale, emptyMessage }: Props)
             <div>
               <p className="kc-section-label">{isBn ? "আপনার পরবর্তী অধ্যায়" : "FIND YOUR PLACE"}</p>
               <h2 className="mt-3 font-heading text-3xl tracking-[-0.035em] text-[#124c36] sm:text-5xl">
-                {isBn ? "বর্তমান সুযোগ" : "Open positions"}<span className="text-[#b59a4a]">.</span>
+                {isBn ? "খোলা আবেদন" : "Open applications"}<span className="text-[#b59a4a]">.</span>
               </h2>
             </div>
             <span className="shrink-0 rounded-full border border-[#d9d8cf] px-3 py-2 text-[12px] font-medium uppercase tracking-wider text-[#526258]">
-              {String(careers?.length ?? 0).padStart(2, "0")} {isBn ? "টি পদ" : "roles"}
+              {String(openCareers.length).padStart(2, "0")} {isBn ? "টি পদ" : "roles"}
             </span>
           </div>
 
-          {!careers || careers.length === 0 ? (
+          {total === 0 ? (
             <p className="rounded-xl border border-dashed border-[#d9d8cf] p-10 text-center text-[#69716b]">{emptyMessage}</p>
+          ) : openCareers.length === 0 ? (
+            <p className="rounded-xl border border-dashed border-[#d9d8cf] p-10 text-center text-[#69716b]">
+              {isBn ? "এই মুহূর্তে কোনো খোলা পদ নেই।" : "No open positions right now."}
+            </p>
           ) : (
-            <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-              {careers.map((career, index) => {
-                const title = isBn ? career.titleBn : career.titleEn;
-                const description = plainText(isBn ? career.descriptionBn : career.descriptionEn);
-                const published = formatDate(career.publishedAt ?? career.createdAt, locale);
-                return (
-                  <article
-                    key={career.id}
-                    className="kc-job-card group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#d9d8cf] bg-[#fffdf8] transition duration-300 hover:-translate-y-1 hover:border-[#b7c6b8] hover:shadow-[0_22px_55px_rgba(18,76,54,0.10)]"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setSelectedId(career.id)}
-                      aria-label={`${isBn ? "বিস্তারিত দেখুন" : "View details for"} ${title}`}
-                      className="block w-full px-5 pt-6 text-left sm:px-6 sm:pt-7"
-                    >
-                      <h3 className="font-heading text-2xl leading-tight text-[#124c36] transition-colors group-hover:text-[#176b45] sm:text-3xl">
-                        {title}
-                      </h3>
-                    </button>
-
-                    <div className="flex flex-1 flex-col p-5 pt-4 sm:p-6 sm:pt-4">
-                      <p className="line-clamp-3 min-h-[4.5rem] text-sm leading-6 text-[#69716b]">{description}</p>
-
-                      <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-[#e7e5dc] pt-4">
-                        <div>
-                          <dt className="text-[12px] font-semibold uppercase tracking-[0.15em] text-[#858a80]">{publishedLabel}</dt>
-                          <dd className="mt-1 text-xs font-medium text-[#37483c]">{published ?? "—"}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-[12px] font-semibold uppercase tracking-[0.15em] text-[#858a80]">{deadlineText}</dt>
-                          <dd className="mt-1 text-xs font-medium text-[#37483c]">{deadlineLabel(career.deadline, locale)}</dd>
-                        </div>
-                      </dl>
-
-                      <button
-                        type="button"
-                        onClick={() => setSelectedId(career.id)}
-                        className="mt-5 inline-flex min-h-10 w-fit items-center gap-3 rounded-full bg-[#176b45] px-4 text-xs font-semibold text-white transition hover:bg-[#124c36] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176b45]"
-                      >
-                        {isBn ? "বিস্তারিত" : "View role"}<span aria-hidden="true">↗</span>
-                      </button>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
+            renderCards(openCareers, false)
           )}
         </section>
+
+        {closedCareers.length > 0 ? (
+          <section className="mx-auto max-w-[1440px] px-6 pb-14 sm:px-10 sm:pb-20 lg:px-16">
+            <div className="mb-8 flex flex-col gap-5 border-b border-[#d9d8cf] pb-7 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="kc-section-label">{isBn ? "পূর্ববর্তী পদ" : "PAST POSITIONS"}</p>
+                <h2 className="mt-3 font-heading text-3xl tracking-[-0.035em] text-[#526258] sm:text-4xl">
+                  {isBn ? "বন্ধ আবেদন" : "Closed applications"}
+                </h2>
+              </div>
+              <span className="shrink-0 rounded-full border border-[#d9d8cf] px-3 py-2 text-[12px] font-medium uppercase tracking-wider text-[#858a80]">
+                {String(closedCareers.length).padStart(2, "0")} {isBn ? "টি পদ" : "roles"}
+              </span>
+            </div>
+            {renderCards(closedCareers, true)}
+          </section>
+        ) : null}
 
         <section className="border-t border-[#d9d8cf] bg-[#eeede5]">
           <div className="mx-auto flex max-w-[1440px] flex-col gap-4 px-6 py-9 sm:flex-row sm:items-center sm:justify-between sm:px-10 lg:px-16">
@@ -229,13 +252,6 @@ export default function CareerExplorer({ careers, locale, emptyMessage }: Props)
                   <dd className="mt-1 font-medium text-[#37483c]">{deadlineLabel(selected.deadline, locale)}</dd>
                 </div>
               </dl>
-
-              <div className="border-b border-[#e4e2d8] py-6">
-                <div
-                  className="kc-career-rich-content text-sm leading-7 text-[#5f6c62]"
-                  dangerouslySetInnerHTML={{ __html: isBn ? selected.descriptionBn : selected.descriptionEn }}
-                />
-              </div>
 
               <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <button type="button" onClick={() => setSelectedId(null)} className="kc-classic-button kc-classic-button-outline">

@@ -6,13 +6,10 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { logAudit } from "@/lib/audit";
-import { sanitizeRichText } from "@/lib/rich-text";
 
 const careerSchema = z.object({
   titleEn: z.string().trim().min(1).max(160),
   titleBn: z.string().trim().min(1).max(160),
-  descriptionEn: z.string().min(1).max(30000),
-  descriptionBn: z.string().min(1).max(30000),
   imageData: z.string().max(1_000_000).optional(),
   publishedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a published date."),
   deadline: z.string().optional(),
@@ -33,8 +30,6 @@ function parseForm(formData: FormData) {
   const data = careerSchema.parse({
     titleEn: formData.get("titleEn"),
     titleBn: formData.get("titleBn"),
-    descriptionEn: formData.get("descriptionEn"),
-    descriptionBn: formData.get("descriptionBn"),
     imageData: rawImage || undefined,
     publishedAt: formData.get("publishedAt"),
     deadline: formData.get("deadline") || undefined,
@@ -44,8 +39,10 @@ function parseForm(formData: FormData) {
   return {
     titleEn: data.titleEn,
     titleBn: data.titleBn,
-    descriptionEn: sanitizeRichText(data.descriptionEn),
-    descriptionBn: sanitizeRichText(data.descriptionBn),
+    // The vacancy body was removed from the form. The columns stay in the
+    // database (they are required there), so they are saved empty.
+    descriptionEn: "",
+    descriptionBn: "",
     imageData: data.imageData || null,
     publishedAt: new Date(`${data.publishedAt}T00:00:00.000Z`),
     deadline: data.deadline ? new Date(`${data.deadline}T23:59:59.999Z`) : null,
