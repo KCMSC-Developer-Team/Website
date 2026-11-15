@@ -54,6 +54,22 @@ export default async function AdmissionsPage({
             </Link>
           </div>
 
+          <div className="mt-6 kc-card p-6 sm:p-8">
+            <p className="kc-section-label">{locale === "bn" ? "পোশাক" : "Uniform"}</p>
+            <h2 className="mt-3 font-heading text-2xl font-normal text-[var(--kc-green-dark)]">
+              {locale === "bn" ? "স্কুল ড্রেস" : "School uniform"}
+            </h2>
+            <p className="mt-2 max-w-3xl text-sm leading-7 text-[var(--kc-muted)]">
+              {locale === "bn"
+                ? "নতুন শিক্ষাবর্ষের স্কুল ড্রেসের বিবরণ ও অনুমোদিত দর্জির তথ্য।"
+                : "Dress code details for the upcoming academic year, with the approved tailors to order from."}
+            </p>
+            <Link href={`/${locale}/admissions/uniform`} className="kc-classic-link mt-4">
+              {locale === "bn" ? "স্কুল ড্রেসের তথ্য দেখুন" : "View uniform details"}{" "}
+              <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+
           <div className="mt-6 border-t border-[var(--kc-line)] pt-7">
             <p className="max-w-2xl text-sm leading-7 text-[var(--kc-muted)]">
               {page.contactNote}

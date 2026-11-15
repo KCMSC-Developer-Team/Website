@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import AcademicCalendar from "@/components/content/AcademicCalendar";
 import { SubpageHero } from "@/components/subpage/SubpageKit";
+import { uniformPdfUrl } from "@/content/uniform";
 
 type Item = {
   title: string;
@@ -309,6 +310,18 @@ const content: Record<string, Record<Locale, PageContent>> = {
           ],
         },
         {
+          title: "Uniform & dress code",
+          body: "Dress code details for the upcoming academic year.",
+          items: [
+            {
+              title: "Dress Code Details",
+              body: "The official school dress code details as a PDF. The uniform page also lists the approved tailors.",
+              href: uniformPdfUrl,
+              label: "Download PDF",
+            },
+          ],
+        },
+        {
           title: "Teachers & staff",
           body: "Administrative forms for KCMSC teachers and staff.",
           items: [
@@ -364,6 +377,18 @@ const content: Record<string, Record<Locale, PageContent>> = {
               href: "https://kcmsc.edu.bd/wp-content/uploads/2023/02/Transport-Form-KCMSC.pdf",
               label: "PDF ডাউনলোড করুন",
               external: true,
+            },
+          ],
+        },
+        {
+          title: "স্কুল ড্রেস",
+          body: "নতুন শিক্ষাবর্ষের স্কুল ড্রেসের বিবরণ।",
+          items: [
+            {
+              title: "স্কুল ড্রেসের বিবরণ",
+              body: "স্কুল ড্রেসের সরকারি বিবরণী PDF আকারে। ড্রেস তৈরির অনুমোদিত দর্জির তথ্য স্কুল ড্রেসের পাতায় পাওয়া যাবে।",
+              href: uniformPdfUrl,
+              label: "ডাউনলোড (PDF)",
             },
           ],
         },
