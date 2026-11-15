@@ -8,23 +8,12 @@ import {
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { notFound } from "next/navigation";
-import { Noto_Sans_Bengali, Noto_Serif_Bengali } from "next/font/google";
+import "@fontsource-variable/noto-sans-bengali";
+import "@fontsource-variable/noto-serif-bengali";
 import { KnowledgeQuiz } from "@/components/engagement/KnowledgeQuiz";
 import { FloatingWhatsAppButton } from "@/components/layout/FloatingWhatsAppButton";
 import { ScrollEffects } from "@/components/motion/ScrollEffects";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-
-const banglaSans = Noto_Sans_Bengali({
-  subsets: ["bengali"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-bangla",
-});
-
-const banglaSerif = Noto_Serif_Bengali({
-  subsets: ["bengali"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-bangla-heading",
-});
 
 // Knowledge quiz is hidden for now. Set to true to show it again.
 const SHOW_KNOWLEDGE_QUIZ = false;
@@ -41,6 +30,7 @@ export async function generateMetadata({
   const { locale: rawLocale } = await params;
   const locale = isLocale(rawLocale) ? rawLocale : defaultLocale;
   const dict = getDictionary(locale);
+
   return {
     title: dict.site.name,
     description: dict.about.body,
@@ -55,13 +45,15 @@ export default async function LocaleLayout({
   params: Promise<{ locale: string }>;
 }) {
   const { locale: rawLocale } = await params;
+
   if (!isLocale(rawLocale)) notFound();
+
   const locale: Locale = rawLocale;
 
   return (
     <div
       lang={locale}
-      className={`${locale === "bn" ? "font-bangla" : "font-sans"} ${banglaSans.variable} ${banglaSerif.variable}`}
+      className={locale === "bn" ? "font-bangla" : "font-sans"}
     >
       <ScrollEffects progress />
       <Navbar locale={locale} />
