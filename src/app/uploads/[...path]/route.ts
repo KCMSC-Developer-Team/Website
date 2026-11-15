@@ -18,20 +18,38 @@ export async function GET(
   { params }: { params: { path: string[] } },
 ) {
   const segments = params.path;
+
   if (
     !Array.isArray(segments) ||
     segments.length !== 2 ||
-    segments.some((part) => !part || part === "." || part === ".." || part.includes("/") || part.includes("\\"))
+    segments.some(
+      (part) =>
+        !part ||
+        part === "." ||
+        part === ".." ||
+        part.includes("/") ||
+        part.includes("\\"),
+    )
   ) {
     return new NextResponse("Not found", { status: 404 });
   }
 
-  const extension = path.extname(segments[1]).toLowerCase();
+  const filename = segments[1];
+
+  if (!filename) {
+    return new NextResponse("Not found", { status: 404 });
+  }
+
+  const extension = path.extname(filename).toLowerCase();
   const contentType = contentTypes[extension];
-  if (!contentType) return new NextResponse("Not found", { status: 404 });
+
+  if (!contentType) {
+    return new NextResponse("Not found", { status: 404 });
+  }
 
   try {
     const bytes = await readFile(getUploadPath(...segments));
+
     return new NextResponse(new Uint8Array(bytes), {
       headers: {
         "Content-Type": contentType,
@@ -44,7 +62,9 @@ export async function GET(
     if ((error as NodeJS.ErrnoException).code === "ENOENT") {
       return new NextResponse("Not found", { status: 404 });
     }
+
     console.error("Unable to read uploaded file.", error);
+
     return new NextResponse("Unable to read file", { status: 500 });
   }
 }
