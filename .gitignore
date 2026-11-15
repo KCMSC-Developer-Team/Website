@@ -1,0 +1,27 @@
+node_modules/
+.next/
+out/
+.env
+.env*.local
+*.tsbuildinfo
+.DS_Store
+
+# Uploaded admission certificates
+storage/admissions/*
+!storage/admissions/.gitkeep
+KCMSC.zip
+KCMSC - Website.zip
+KCMSC - Website.rar
+
+# Environment files and deployment secrets
+.env*
+!.env.example
+.vercel
+
+# Runtime uploads are stored on the VPS, not in Git
+public/uploads/
+!public/uploads/.gitkeep
+
+# Runtime uploads live on persistent VPS storage, not in Git
+storage/uploads/
+!storage/uploads/.gitkeep

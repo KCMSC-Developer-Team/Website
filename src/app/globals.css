@@ -1,0 +1,1729 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /*
+   * English typography remains primary.
+   * Bengali fonts are supplied by the locale layout and are
+   * included as fallbacks before generic font families.
+   */
+  --font-heading: Georgia, "Times New Roman";
+  --font-sans:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI";
+
+  /*
+   * These variables are overridden by next/font on the locale wrapper.
+   * The values below remain useful as fallback definitions.
+   */
+  --font-bangla: "Noto Sans Bengali", sans-serif;
+  --font-bangla-heading: "Noto Serif Bengali", "Noto Sans Bengali", serif;
+
+  --kc-green: #176b45;
+  --kc-green-dark: #124c36;
+  --kc-cream: #f7f5ef;
+  --kc-paper: #fffdf8;
+  --kc-soft: #efeee7;
+  --kc-ink: #242824;
+  --kc-muted: #69716b;
+  --kc-line: #d9d8cf;
+  --kc-brass: #b59a4a;
+}
+
+/*
+ * ------------------------------------------------------------
+ * BENGALI TYPOGRAPHY
+ * ------------------------------------------------------------
+ *
+ * The locale layout applies either .font-sans or .font-bangla.
+ *
+ * English routes:
+ *   English characters use the existing English font.
+ *   Bengali characters fall back to Noto Sans Bengali.
+ *
+ * Bengali routes:
+ *   Body/UI text uses Noto Sans Bengali.
+ *   Editorial headings use Noto Serif Bengali.
+ *
+ * Font fallbacks are ordered before generic serif/sans-serif
+ * families so the browser can select the intended Bengali font.
+ */
+
+/* Bengali body and UI text */
+.font-bangla {
+  font-family: var(--font-bangla), "Noto Sans Bengali", sans-serif;
+}
+
+/* Bengali headings when both classes are on the same element */
+.font-bangla.font-heading,
+.font-bangla.font-bangla-heading {
+  font-family:
+    var(--font-bangla-heading), "Noto Serif Bengali", "Noto Sans Bengali", serif;
+}
+
+/* Bengali headings nested inside a Bengali page */
+.font-bangla .font-heading,
+.font-bangla .font-bangla-heading,
+.font-bangla .kc-classic-title,
+.font-bangla .kc-section-title {
+  font-family:
+    var(--font-bangla-heading), "Noto Serif Bengali", "Noto Sans Bengali", serif;
+}
+
+/* Explicit Bengali classic title on any route */
+.font-bangla.kc-classic-title,
+.kc-classic-title.font-bangla {
+  font-family:
+    var(--font-bangla-heading), "Noto Serif Bengali", "Noto Sans Bengali", serif;
+}
+
+/* Explicit Bengali section title on any route */
+.font-bangla.kc-section-title,
+.kc-section-title.font-bangla {
+  font-family:
+    var(--font-bangla-heading), "Noto Serif Bengali", "Noto Sans Bengali", serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-background text-ink antialiased;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+img,
+video {
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--kc-green);
+  outline-offset: 3px;
+}
+
+summary {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.kc-classic-section {
+  padding: 5rem 0;
+}
+
+.kc-classic-kicker,
+.kc-light-kicker {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.kc-classic-kicker {
+  color: var(--kc-green);
+}
+
+.kc-light-kicker {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.kc-classic-title {
+  max-width: 54rem;
+  font-family:
+    var(--font-heading), var(--font-bangla-heading), "Noto Serif Bengali",
+    Georgia, serif;
+  font-size: clamp(2.15rem, 4.4vw, 4.25rem);
+  font-weight: 400;
+  line-height: 0.99;
+  letter-spacing: -0.035em;
+  color: var(--kc-green-dark);
+}
+
+.kc-classic-button {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--kc-line);
+  border-radius: 999px;
+  padding: 0.65rem 1rem;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.kc-classic-button:hover {
+  transform: translateY(-1px);
+}
+
+.kc-classic-button-primary {
+  border-color: var(--kc-green);
+  background: var(--kc-green);
+  color: white;
+}
+
+.kc-classic-button-primary:hover {
+  background: var(--kc-green-dark);
+}
+
+.kc-classic-button-outline {
+  background: transparent;
+  color: var(--kc-green-dark);
+}
+
+.kc-classic-button-outline:hover {
+  border-color: var(--kc-green);
+  background: white;
+}
+
+.kc-classic-button-light {
+  border-color: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--kc-green-dark);
+}
+
+.kc-classic-button-ghost-light {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: transparent;
+  color: white;
+}
+
+.kc-classic-button-ghost-light:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: white;
+}
+
+.kc-classic-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--kc-green);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  transition:
+    gap 0.18s ease,
+    color 0.18s ease;
+}
+
+.kc-classic-link:hover {
+  gap: 0.72rem;
+  color: var(--kc-green-dark);
+}
+
+.kc-classic-link-light {
+  color: white;
+}
+
+.kc-hero-arrow {
+  display: inline-flex;
+  width: 42px;
+  height: 42px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: white;
+  font-size: 16px;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.kc-hero-arrow:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: white;
+}
+
+.kc-nav-link {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 8px 11px;
+  font-size: 12px;
+  font-weight: 400;
+  color: #59615b;
+  transition:
+    color 0.18s ease,
+    background 0.18s ease;
+}
+
+.kc-nav-link:hover {
+  background: #efeee7;
+  color: var(--kc-green-dark);
+}
+
+.kc-mobile-nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--kc-line);
+  padding: 13px 3px;
+  font-size: 15px;
+  font-weight: 400;
+  color: #414741;
+}
+
+.kc-mobile-nav-link:hover {
+  color: var(--kc-green);
+}
+
+.kc-page-shell {
+  background: var(--kc-cream);
+  color: var(--kc-ink);
+}
+
+.kc-card {
+  border: 1px solid var(--kc-line);
+  border-radius: var(--kc-r-lg);
+  background: var(--kc-paper);
+  box-shadow: none;
+}
+
+.kc-section-label {
+  color: var(--kc-green);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.kc-section-title {
+  color: var(--kc-green-dark);
+  font-family:
+    var(--font-heading), var(--font-bangla-heading), "Noto Serif Bengali",
+    Georgia, serif;
+  font-size: clamp(2rem, 4vw, 3.8rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+@media (max-width: 767px) {
+  .kc-classic-section {
+    padding: 4rem 0;
+  }
+
+  .kc-classic-title {
+    letter-spacing: -0.025em;
+  }
+
+  main,
+  main > section,
+  main > div,
+  main article {
+    min-width: 0;
+  }
+
+  main img,
+  main video,
+  main iframe,
+  main svg {
+    max-width: 100%;
+  }
+
+  main input,
+  main select,
+  main textarea {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  main p,
+  main li,
+  main dd,
+  main dt {
+    overflow-wrap: break-word;
+  }
+}
+
+/*
+ * Public pages: keep the editorial system quiet and light.
+ */
+.kc-public-layout:not(:has(.kc-homepage)) h1,
+.kc-public-layout:not(:has(.kc-homepage)) h2,
+.kc-public-layout:not(:has(.kc-homepage)) h3,
+.kc-public-layout:not(:has(.kc-homepage)) h4 {
+  font-weight: 400 !important;
+}
+
+.kc-public-layout:not(:has(.kc-homepage)) .font-bold,
+.kc-public-layout:not(:has(.kc-homepage)) .font-extrabold,
+.kc-public-layout:not(:has(.kc-homepage)) .font-black {
+  font-weight: 500 !important;
+}
+
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-[#12324A]"] {
+  background-color: #176b45 !important;
+}
+
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-[#0B2538]"] {
+  background-color: #124c36 !important;
+}
+
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-[#EEF3F8]"] {
+  background-color: #efeee7 !important;
+}
+
+.kc-public-layout:not(:has(.kc-homepage)) [class~="text-[#12324A]"] {
+  color: #124c36 !important;
+}
+
+.kc-public-layout:not(:has(.kc-homepage)) [class~="text-[#0B2538]"] {
+  color: #124c36 !important;
+}
+
+.kc-public-layout:not(:has(.kc-homepage)) [class~="text-[#FFFFFF]"] {
+  color: #fffdf8 !important;
+}
+
+.kc-public-layout:not(:has(.kc-homepage)) [class~="text-[#F8FAFC]"] {
+  color: #fffdf8 !important;
+}
+
+/* Full-width institutional mega menu inspired by university-style navigation. */
+.kc-site-header {
+  isolation: isolate;
+}
+.kc-site-header > div {
+  position: static;
+}
+.kc-mega-trigger {
+  position: relative;
+}
+.kc-nav-link.is-active,
+.kc-nav-link:focus-visible {
+  color: var(--kc-green-dark);
+  background: #efeee7;
+  outline: none;
+}
+.kc-mega-panel {
+  position: absolute;
+  z-index: 60;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  padding: 42px clamp(24px, 5.5vw, 84px) 46px;
+  color: #fffdf8;
+  background: #075d3e;
+  box-shadow: 0 22px 35px rgba(17, 36, 26, 0.19);
+  animation: kc-mega-enter 0.18s ease-out both;
+}
+.kc-mega-inner {
+  display: grid;
+  grid-template-columns: minmax(190px, 0.85fr) minmax(300px, 1.2fr) minmax(
+      260px,
+      0.95fr
+    );
+  gap: clamp(28px, 4vw, 64px);
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+.kc-mega-intro {
+  padding: 3px 0 0;
+}
+.kc-mega-eyebrow {
+  margin: 0 0 16px;
+  color: #d4c38c;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+}
+.kc-mega-intro h2 {
+  max-width: 320px;
+  margin: 0;
+  color: #fffdf8;
+  font-family: var(--font-heading), Georgia, serif;
+  font-size: clamp(29px, 3vw, 43px);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+}
+.kc-mega-description {
+  max-width: 330px;
+  margin: 16px 0 0;
+  color: rgba(255, 253, 248, 0.76);
+  font-size: 14px;
+  line-height: 1.8;
+}
+.kc-mega-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 25px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 253, 248, 0.45);
+  color: #fffdf8;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  transition:
+    gap 0.18s ease,
+    border-color 0.18s ease;
+}
+.kc-mega-all:hover {
+  gap: 20px;
+  border-color: #d4c38c;
+}
+.kc-mega-links {
+  align-self: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+.kc-mega-link {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 82px;
+  padding: 15px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fffdf8;
+  transition:
+    padding 0.18s ease,
+    background 0.18s ease;
+}
+.kc-mega-link:hover {
+  padding-right: 5px;
+  padding-left: 5px;
+}
+.kc-mega-number {
+  align-self: flex-start;
+  padding-top: 3px;
+  color: #d4c38c;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+.kc-mega-link-copy {
+  display: grid;
+  gap: 5px;
+  flex: 1;
+}
+.kc-mega-link-copy strong {
+  font-size: 16px;
+  font-weight: 500;
+}
+.kc-mega-link-copy small {
+  color: rgba(255, 253, 248, 0.66);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.kc-mega-arrow {
+  color: #d4c38c;
+  font-size: 16px;
+  transition: transform 0.18s ease;
+}
+.kc-mega-link:hover .kc-mega-arrow {
+  transform: translate(3px, -3px);
+}
+.kc-mega-feature {
+  position: relative;
+  display: block;
+  min-height: 260px;
+  overflow: hidden;
+  background: #173d2d;
+  color: white;
+}
+.kc-mega-feature img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+.kc-mega-feature:hover img {
+  transform: scale(1.04);
+}
+.kc-mega-feature-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(8, 34, 23, 0.82), rgba(8, 34, 23, 0.18)),
+    linear-gradient(0deg, rgba(8, 34, 23, 0.35), transparent 70%);
+}
+.kc-mega-feature-copy {
+  position: absolute;
+  inset: auto 24px 23px;
+  display: grid;
+  gap: 12px;
+}
+.kc-mega-feature-copy small {
+  color: #e5d7a6;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+}
+.kc-mega-feature-copy strong {
+  max-width: 250px;
+  font-family: var(--font-heading), Georgia, serif;
+  font-size: clamp(21px, 2vw, 29px);
+  font-weight: 400;
+  line-height: 1.15;
+}
+.kc-mega-feature-copy > span {
+  width: fit-content;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.65);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+}
+@keyframes kc-mega-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 1150px) {
+  .kc-mega-panel {
+    padding-right: 28px;
+    padding-left: 28px;
+  }
+  .kc-mega-inner {
+    grid-template-columns: minmax(160px, 0.8fr) minmax(260px, 1.2fr);
+    gap: 32px;
+  }
+  .kc-mega-feature {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kc-mega-panel,
+  .kc-mega-feature img,
+  .kc-mega-link,
+  .kc-mega-arrow {
+    animation: none;
+    transition: none;
+  }
+}
+
+
+/* Careers discovery page: append these rules to src/app/globals.css */
+.kc-careers-hero {
+  background: #102f25;
+  color: #fffdf8;
+}
+
+.kc-careers-hero-image {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image: url('/kcmsc/hero/kcmsc-building.jpg');
+  background-position: center 44%;
+  background-size: cover;
+  transform: scale(1.015);
+}
+
+.kc-careers-hero-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgba(5, 35, 25, 0.88) 0%, rgba(7, 44, 31, 0.72) 48%, rgba(8, 42, 31, 0.34) 100%),
+    linear-gradient(0deg, rgba(5, 29, 21, 0.48), transparent 55%);
+}
+
+.kc-careers-hero-note {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--kc-r-lg);
+  padding: 28px;
+  background: rgba(5, 87, 58, 0.76);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.16);
+  backdrop-filter: blur(12px);
+}
+
+.kc-careers-hero-note::after {
+  position: absolute;
+  top: -70px;
+  right: -70px;
+  width: 180px;
+  height: 180px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+  content: '';
+  pointer-events: none;
+}
+
+.kc-job-thumb {
+  isolation: isolate;
+  background: #d8ded4;
+}
+
+.kc-career-modal-layer {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(10, 27, 20, 0.72);
+  backdrop-filter: blur(7px);
+  animation: kc-career-fade-in 160ms ease-out;
+}
+
+.kc-career-modal {
+  position: relative;
+  display: flex;
+  width: min(900px, 100%);
+  max-height: min(92vh, 1000px);
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: var(--kc-r-xl);
+  background: #fffdf8;
+  box-shadow: 0 30px 100px rgba(0, 0, 0, 0.3);
+  animation: kc-career-rise-in 200ms ease-out;
+}
+
+.kc-career-modal-cover {
+  position: relative;
+  flex: 0 0 235px;
+  overflow: hidden;
+  background: #124c36;
+}
+
+.kc-career-modal-body {
+  overflow-y: auto;
+  padding: 25px;
+  overscroll-behavior: contain;
+}
+
+.kc-form-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: #35463a;
+}
+
+.kc-form-input {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  border: 1px solid #dcdcd2;
+  border-radius: var(--kc-r-md);
+  background: #fff;
+  padding: 12px 13px;
+  color: #243d30;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.kc-form-input:focus {
+  border-color: #176b45;
+  box-shadow: 0 0 0 3px rgba(23, 107, 69, 0.1);
+}
+
+@keyframes kc-career-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes kc-career-rise-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (min-width: 640px) {
+  .kc-career-modal-cover { flex-basis: 270px; }
+  .kc-career-modal-body { padding: 32px; }
+}
+
+@media (max-width: 639px) {
+  .kc-careers-hero-image { background-position: 58% center; }
+  .kc-careers-hero-shade {
+    background: linear-gradient(90deg, rgba(5, 35, 25, 0.86), rgba(7, 44, 31, 0.56)), linear-gradient(0deg, rgba(5, 29, 21, 0.48), transparent 65%);
+  }
+  .kc-careers-hero-note { padding: 22px; }
+  .kc-career-modal-layer { align-items: flex-end; padding: 0; }
+  .kc-career-modal { width: 100%; max-height: 95dvh; border-radius: var(--kc-r-xl) var(--kc-r-xl) 0 0; }
+  .kc-career-modal-cover { flex-basis: 210px; }
+  .kc-career-modal-body { padding: 22px 20px max(22px, env(safe-area-inset-bottom)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kc-career-modal-layer,
+  .kc-career-modal { animation: none; }
+}
+
+/* Rich text content used in the Careers role-details overlay. */
+.kc-career-rich-content > * + * { margin-top: 0.85rem; }
+.kc-career-rich-content p { margin: 0.65rem 0; }
+.kc-career-rich-content h3 { margin: 1.25rem 0 0.5rem; color: #124c36; font-family: var(--font-heading, Georgia, serif); font-size: 1.25rem; line-height: 1.35; }
+.kc-career-rich-content ul { margin: 0.85rem 0; list-style: disc; padding-left: 1.5rem; }
+.kc-career-rich-content ol { margin: 0.85rem 0; list-style: decimal; padding-left: 1.5rem; }
+.kc-career-rich-content li { padding-left: 0.2rem; margin: 0.3rem 0; }
+.kc-career-rich-content strong, .kc-career-rich-content b { font-weight: 700; color: #35463a; }
+.kc-career-rich-content em, .kc-career-rich-content i { font-style: italic; }
+.kc-career-rich-content u { text-decoration: underline; text-underline-offset: 3px; }
+.kc-career-rich-content blockquote { margin: 1rem 0; border-left: 3px solid #b7a56b; padding: 0.25rem 0 0.25rem 1rem; color: #536458; }
+.kc-career-rich-content a { color: #176b45; text-decoration: underline; text-underline-offset: 3px; }
+
+
+/* --------------------------------------------------------------------------
+   Mobile layout repair: homepage hero, header sizing and overflow safeguards
+   -------------------------------------------------------------------------- */
+html, body { width: 100%; max-width: 100%; }
+body { overflow-x: clip; }
+*, *::before, *::after { box-sizing: border-box; }
+.kc-site-header { width: 100%; max-width: 100%; }
+.kc-navbar-inner { min-width: 0; }
+.kc-navbar-brand { min-width: 0; }
+.kc-navbar-title { overflow-wrap: anywhere; }
+.kc-navbar-actions { gap: 6px; }
+
+.kc-home-hero { width: 100%; background: #f7f5ef; padding: 0; }
+.kc-home-hero-frame { position: relative; isolation: isolate; width: 100%; min-height: 570px; height: min(690px, 72svh); overflow: hidden; border-radius: 0 0 var(--kc-r-xl) var(--kc-r-xl); background: #173d2d; color: #fffdf8; }
+.kc-home-hero-slide { position: absolute; inset: 0; z-index: -2; opacity: 0; transition: opacity 650ms ease; }
+.kc-home-hero-slide.is-active { opacity: 1; }
+.kc-home-hero-shade { position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgba(6, 28, 20, .70) 0%, rgba(6, 28, 20, .24) 100%), linear-gradient(0deg, rgba(5, 22, 16, .82) 0%, rgba(5, 22, 16, .10) 72%); }
+.kc-home-hero-content { display: flex; min-height: inherit; height: 100%; flex-direction: column; justify-content: flex-end; padding: clamp(22px, 4vw, 58px); }
+.kc-home-hero-copy { max-width: 680px; animation: kc-home-copy-in 450ms ease both; }
+.kc-home-hero-kicker { display: flex; align-items: center; gap: 12px; margin: 0; color: rgba(255,253,248,.82); font-size: 12px; font-weight: 600; letter-spacing: .17em; line-height: 1.5; text-transform: uppercase; }
+.kc-home-hero-kicker i { display: block; width: 32px; height: 1px; background: rgba(255,253,248,.58); }
+.kc-home-hero-copy h1 { max-width: 650px; margin: 20px 0 0; color: #fffdf8; font-family: var(--font-heading), Georgia, serif; font-size: clamp(42px, 6vw, 82px); font-weight: 400; letter-spacing: -.045em; line-height: .98; text-wrap: balance; }
+.kc-home-hero-description { max-width: 490px; margin: 22px 0 0; color: rgba(255,253,248,.82); font-size: 16px; line-height: 1.8; }
+.kc-home-hero-controls { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 30px; }
+.kc-home-hero-dots { display: flex; align-items: center; gap: 9px; }
+.kc-home-hero-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 99px; background: rgba(255,255,255,.55); cursor: pointer; transition: width .2s ease, background .2s ease; }
+.kc-home-hero-dots button.is-active { width: 32px; background: #fffdf8; }
+.kc-home-hero-arrows { display: flex; gap: 8px; }
+.kc-home-hero-arrows button { display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid rgba(255,255,255,.48); border-radius: 50%; background: rgba(0,0,0,.12); color: #fff; font-size: 20px; cursor: pointer; transition: background .2s ease; }
+.kc-home-hero-arrows button:hover { background: rgba(255,255,255,.17); }
+@keyframes kc-home-copy-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 640px) {
+  .kc-navbar-inner { height: 64px; padding-right: 10px; padding-left: 10px; }
+  .kc-navbar-brand { gap: 7px; flex: 1 1 auto; }
+  .kc-navbar-title { max-width: 42vw; font-size: 14px !important; line-height: 1.15 !important; white-space: normal !important; }
+  .kc-navbar-actions { margin-left: 8px; gap: 6px; }
+  .kc-navbar-menu { padding: 9px 11px !important; font-size: 12px !important; }
+  .kc-home-hero { padding: 0; }
+  .kc-home-hero-frame { height: auto; min-height: 0; aspect-ratio: auto; border-radius: 0 0 var(--kc-r-lg) var(--kc-r-lg); }
+  .kc-home-hero-content { min-height: 570px; padding: 24px 22px 22px; }
+  .kc-home-hero-copy h1 { max-width: 100%; margin-top: 17px; font-size: clamp(39px, 10vw, 58px); line-height: .99; }
+  .kc-home-hero-description { margin-top: 18px; font-size: 15px; line-height: 1.7; }
+  .kc-home-hero-controls { margin-top: 27px; }
+  .kc-home-hero-arrows button { width: 40px; height: 40px; }
+  .kc-home-hero-dots { gap: 7px; }
+  .kc-home-hero-dots button.is-active { width: 27px; }
+  .kc-home-hero-shade { background: linear-gradient(90deg, rgba(6, 28, 20, .58), rgba(6, 28, 20, .20)), linear-gradient(0deg, rgba(5, 22, 16, .88) 0%, rgba(5, 22, 16, .12) 82%); }
+}
+@media (max-width: 380px) {
+  .kc-navbar-title { max-width: 36vw; font-size: 12px !important; }
+  .kc-navbar-inner img { max-width: 32px; }
+  .kc-home-hero-content { min-height: 535px; padding: 20px 17px 18px; }
+  .kc-home-hero-copy h1 { font-size: 38px; }
+  .kc-home-hero-description { font-size: 14px; }
+}
+@media (min-width: 641px) and (max-width: 900px) {
+  .kc-home-hero-frame { height: 650px; min-height: 0; }
+  .kc-home-hero-content { padding: 38px; }
+  .kc-home-hero-copy h1 { font-size: clamp(48px, 7vw, 66px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kc-home-hero-slide, .kc-home-hero-copy, .kc-home-hero-dots button, .kc-home-hero-arrows button { animation: none !important; transition: none !important; }
+}
+
+
+/* --------------------------------------------------------------------------
+   KCMSC public-site design system
+   A restrained, consistent treatment for public pages. This is deliberately
+   visual-only: route structure, content, data, links and interaction stay intact.
+   -------------------------------------------------------------------------- */
+/* Public content treatment; exclude the approved homepage and its descendants. */
+
+/* Bring legacy public-page utilities into the existing KCMSC palette. */
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-white"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-[#FFFFFF]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-[#FFFCF5]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-[#FFFEFA]"] {
+  background-color: var(--kc-paper);
+}
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-[#F8FAFC]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-[#F7F9FC]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-[#EEF3F8]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-[#fbfaf6]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-[#edf1ed]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-[#F8FAF7]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-[#f9fbf8]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-[#f0f2eb]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-[#F3F6F5]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class*="bg-[#F8FAFC]/"],
+.kc-public-layout:not(:has(.kc-homepage)) [class*="bg-[#F7F9FC]/"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-slate-50"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-blue-50"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-indigo-50"] {
+  background-color: var(--kc-cream) !important;
+}
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-[#ebe7dc]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-[#e9e5da]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-[#eee9df]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-[#D9E2EC]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-[#EAF1E8]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-[#E1E4D8]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-slate-100"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-blue-100"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-indigo-100"] {
+  background-color: var(--kc-soft) !important;
+}
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-[#12324A]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-[#0B2538]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-[#08664D]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class*="bg-[#12324A]/"],
+.kc-public-layout:not(:has(.kc-homepage)) [class*="bg-[#0B2538]/"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-blue-700"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-indigo-700"] {
+  background-color: var(--kc-green-dark) !important;
+}
+.kc-public-layout:not(:has(.kc-homepage)) [class~="border-[#D9E2EC]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="border-[#CBD5E1]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="border-gray-100"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="border-gray-200"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="border-slate-100"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="border-slate-200"] {
+  border-color: var(--kc-line);
+}
+.kc-public-layout:not(:has(.kc-homepage)) [class~="text-[#12324A]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="text-[#0B2538]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class*="text-[#12324A]/"],
+.kc-public-layout:not(:has(.kc-homepage)) [class*="text-[#0B2538]/"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="text-[#104B3B]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="text-[#123B32]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="text-[#173F35]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="text-[#105b3b]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="text-[#08664D]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="text-[#0B7657]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="text-[#126440]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="text-green-700"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="text-blue-700"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="text-indigo-700"] {
+  color: var(--kc-green-dark) !important;
+}
+.kc-public-layout:not(:has(.kc-homepage)) [class~="text-[#252a25]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="text-[#17352a]"] {
+  color: var(--kc-ink) !important;
+}
+.kc-public-layout:not(:has(.kc-homepage)) [class~="text-[#64748B]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="text-gray-500"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="text-gray-600"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="text-slate-500"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="text-slate-600"] {
+  color: var(--kc-muted);
+}
+
+.kc-public-layout:not(:has(.kc-homepage)) [class~="text-[#C27A05]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="text-[#9A854A]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="text-[#B07A17]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="text-[#b07a17]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="text-[#1D4ED8]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="text-[#FBBF24]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="text-amber-500"] {
+  color: var(--kc-brass) !important;
+}
+
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-[#B07A17]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-[#b07a17]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-[#C27A05]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-[#1D4ED8]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-[#FBBF24]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class*="hover:bg-[#FBBF24]"] {
+  background-color: var(--kc-brass) !important;
+}
+.kc-public-layout:not(:has(.kc-homepage)) [class*="hover:text-[#1D4ED8]"] {
+  color: var(--kc-green) !important;
+}
+
+.kc-public-layout:not(:has(.kc-homepage)) [class~="border-[#D9E2DA]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="border-[#DDE4DC]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="border-[#E1E4D8]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="border-[#D9E2EC]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="border-[#CBD5E1]"] {
+  border-color: var(--kc-line) !important;
+}
+
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-[#F8FAFC]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-[#F7F9FC]"],
+.kc-public-layout:not(:has(.kc-homepage)) [class~="bg-[#F3F6F5]"] {
+  color: var(--kc-ink);
+}
+
+.kc-page-intro__eyebrow {
+  color: var(--kc-green);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.kc-page-intro__title {
+  color: var(--kc-green-dark);
+  font-size: clamp(2.25rem, 5vw, 3.75rem);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.kc-page-intro__body {
+  color: var(--kc-muted);
+  font-size: 1rem;
+  line-height: 1.8;
+  text-wrap: pretty;
+}
+
+.kc-public-layout:not(:has(.kc-homepage)) h1 {
+  font-size: clamp(2rem, 4.5vw, 3.5rem);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.kc-public-layout:not(:has(.kc-homepage)) h2 {
+  font-size: clamp(1.55rem, 3vw, 2.5rem);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.kc-public-layout:not(:has(.kc-homepage)) h3 {
+  font-size: clamp(1.2rem, 2.2vw, 1.65rem);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.kc-public-layout:not(:has(.kc-homepage)) .kc-feature-hero {
+  min-height: clamp(24rem, 36vw, 31rem) !important;
+}
+
+.kc-public-layout:not(:has(.kc-homepage)) .kc-feature-hero__visual {
+  height: clamp(24rem, 36vw, 31rem) !important;
+  min-height: 0 !important;
+}
+
+.kc-public-layout:not(:has(.kc-homepage)) .kc-careers-hero > .mx-auto {
+  min-height: clamp(27rem, 38vw, 32rem) !important;
+}
+
+
+/* Consistent form controls across public pages. */
+.kc-public-layout:not(:has(.kc-homepage)) input:not([type="checkbox"]):not([type="radio"]),
+.kc-public-layout:not(:has(.kc-homepage)) select,
+.kc-public-layout:not(:has(.kc-homepage)) textarea {
+  border-radius: var(--kc-r-md);
+  border-color: var(--kc-line);
+  box-shadow: none;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.kc-public-layout:not(:has(.kc-homepage)) input:not([type="checkbox"]):not([type="radio"]),
+.kc-public-layout:not(:has(.kc-homepage)) select {
+  min-height: 2.75rem;
+}
+.kc-public-layout:not(:has(.kc-homepage)) input:not([type="checkbox"]):not([type="radio"]):focus,
+.kc-public-layout:not(:has(.kc-homepage)) select:focus,
+.kc-public-layout:not(:has(.kc-homepage)) textarea:focus {
+  border-color: var(--kc-green);
+  outline-color: var(--kc-green);
+  box-shadow: 0 0 0 4px rgba(31, 138, 91, 0.14);
+}
+
+
+/* Keep editorial reading measure and image treatment consistent. */
+.kc-public-layout:not(:has(.kc-homepage)) article p,
+.kc-public-layout:not(:has(.kc-homepage)) section p {
+  text-wrap: pretty;
+}
+.kc-public-layout:not(:has(.kc-homepage)) article h2,
+.kc-public-layout:not(:has(.kc-homepage)) article h3 {
+  text-wrap: balance;
+}
+
+
+
+/* Why KCMSC: pinned-video elevator transition. The page content rises over the
+   fixed-feeling hero; modern browsers also add a subtle scroll-linked camera move. */
+.kc-why-scroll-stage {
+  isolation: isolate;
+  position: relative;
+}
+.kc-why-hero {
+  z-index: 0;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+.kc-why-hero-video {
+  transform: scale(1.035) translateZ(-1px);
+  will-change: transform;
+}
+.kc-why-intro {
+  box-shadow: 0 -24px 70px rgba(7, 34, 25, 0.12);
+}
+@supports (animation-timeline: scroll()) {
+  .kc-why-hero-video {
+    animation: kc-why-camera-pull linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0px 85vh;
+  }
+  @keyframes kc-why-camera-pull {
+    from { transform: scale(1.035) translate3d(0, 0, -1px); }
+    to { transform: scale(1.14) translate3d(0, 2.5%, -1px); }
+  }
+}
+@media (max-width: 767px) {
+  .kc-why-scroll-stage {
+    height: 125svh;
+    margin-bottom: -25svh;
+  }
+  .kc-why-hero {
+    min-height: 620px;
+  }
+  .kc-why-intro {
+    box-shadow: 0 -14px 40px rgba(7, 34, 25, 0.1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kc-why-hero-video {
+    animation: none !important;
+    transform: none;
+  }
+}
+
+
+/* Homepage Mission & Vision: restrained artwork with scroll-linked depth. */
+.kc-mission-vision {
+  position: relative;
+  background: #f3f2ec;
+  isolation: isolate;
+}
+.kc-mission-vision-art {
+  position: absolute;
+  z-index: -2;
+  inset: -12% -2%;
+  pointer-events: none;
+  background-image: url("/kcmsc/Building%20Sketch.png");
+  background-repeat: no-repeat;
+  background-position: center 48%;
+  background-size: min(1120px, 86vw) auto;
+  opacity: .58;
+  mix-blend-mode: multiply;
+  transform: perspective(1100px) translate3d(0, 0, 28px) scale(1.055);
+  transform-origin: center center;
+  will-change: transform;
+}
+.kc-mission-vision-wash {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg,
+      rgba(243,242,236,.84) 0%,
+      rgba(243,242,236,.62) 23%,
+      rgba(243,242,236,.28) 43%,
+      rgba(243,242,236,.22) 57%,
+      rgba(243,242,236,.62) 77%,
+      rgba(243,242,236,.84) 100%),
+    linear-gradient(180deg, rgba(243,242,236,.38), transparent 24%, transparent 78%, rgba(243,242,236,.42));
+}
+.kc-mission-vision-panel {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  text-shadow: 0 1px 1px rgba(255,253,248,.82);
+}
+@media (max-width: 767px) {
+  .kc-mission-vision-art {
+    inset: -4% -48%;
+    background-size: auto 92%;
+    background-position: center;
+    opacity: .42;
+  }
+  .kc-mission-vision-wash {
+    background:
+      linear-gradient(90deg, rgba(243,242,236,.88), rgba(243,242,236,.58) 50%, rgba(243,242,236,.88)),
+      linear-gradient(180deg, rgba(243,242,236,.4), transparent 25%, transparent 75%, rgba(243,242,236,.46));
+  }
+}
+/* The scroll-linked movement is intentionally controlled by MissionVisionParallax. */
+
+
+/* ==========================================================================
+   KCMSC unified design layer
+   One corner scale, one type scale, one motion language for the public site,
+   the login portals and every dashboard. Presentation only: no routes, data,
+   forms or links are affected.
+   ========================================================================== */
+:root {
+  /* Corner scale: sm 8 · md 12 · lg 16 · xl 20 · pill */
+  --kc-r-sm: 0.5rem;
+  --kc-r-md: 0.75rem;
+  --kc-r-lg: 1rem;
+  --kc-r-xl: 1.25rem;
+
+  /* Brighter tints of the existing palette (the base palette is unchanged). */
+  --kc-green-bright: #27a872;
+  --kc-leaf: #1f8a5b;
+  --kc-mint: #e3f2e9;
+  --kc-gold: #c9a83f;
+  --kc-gold-soft: #f3eac8;
+
+  --kc-shadow-card: 0 1px 2px rgba(18, 76, 54, 0.05), 0 8px 24px -12px rgba(18, 76, 54, 0.12);
+  --kc-shadow-lift: 0 2px 4px rgba(18, 76, 54, 0.06), 0 18px 40px -16px rgba(18, 76, 54, 0.22);
+  --kc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  scroll-padding-top: 6rem;
+}
+
+::selection {
+  background: rgba(39, 168, 114, 0.28);
+}
+
+/* ---------- Scroll reveal (activated by <ScrollEffects />) ---------- */
+.kc-rv {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition:
+    opacity 0.75s var(--kc-ease),
+    transform 0.75s var(--kc-ease);
+  transition-delay: var(--kc-rv-delay, 0ms);
+  will-change: opacity, transform;
+}
+.kc-rv.kc-in {
+  opacity: 1;
+  transform: none;
+}
+@media print {
+  .kc-rv {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ---------- Page-load entrance (logins, hero panels) ---------- */
+@keyframes kc-fade-up {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes kc-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes kc-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -12px, 0); }
+}
+@keyframes kc-pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(39, 168, 114, 0.45); }
+  100% { box-shadow: 0 0 0 10px rgba(39, 168, 114, 0); }
+}
+.kc-enter {
+  animation: kc-fade-up 0.85s var(--kc-ease) both;
+  animation-delay: var(--kc-d, 0ms);
+}
+.kc-fade {
+  animation: kc-fade-in 1s ease both;
+  animation-delay: var(--kc-d, 0ms);
+}
+.kc-float {
+  animation: kc-float 9s ease-in-out infinite;
+}
+.kc-live-dot {
+  animation: kc-pulse-ring 1.8s ease-out infinite;
+}
+
+/* ---------- Scroll progress bar ---------- */
+.kc-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 70;
+  height: 3px;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--kc-green), var(--kc-green-bright), var(--kc-gold));
+  pointer-events: none;
+}
+
+/* ---------- Shared surfaces ---------- */
+.kc-panel {
+  border: 1px solid var(--kc-line);
+  border-radius: var(--kc-r-xl);
+  background: var(--kc-paper);
+  box-shadow: var(--kc-shadow-card);
+}
+.kc-lift {
+  transition:
+    transform 0.35s var(--kc-ease),
+    box-shadow 0.35s var(--kc-ease),
+    border-color 0.25s ease;
+}
+.kc-lift:hover {
+  transform: translateY(-3px);
+  border-color: rgba(23, 107, 69, 0.45);
+  box-shadow: var(--kc-shadow-lift);
+}
+
+/* Shared primary button used by portals and dashboards. */
+.kc-btn {
+  display: inline-flex;
+  min-height: 2.9rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border-radius: var(--kc-r-md);
+  padding: 0.7rem 1.25rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  transition:
+    transform 0.25s var(--kc-ease),
+    box-shadow 0.25s var(--kc-ease),
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+.kc-btn:active {
+  transform: translateY(1px) scale(0.99);
+}
+.kc-btn-primary {
+  color: #fff;
+  background: linear-gradient(180deg, var(--kc-leaf), var(--kc-green));
+  box-shadow: 0 8px 20px -10px rgba(23, 107, 69, 0.7);
+}
+.kc-btn-primary:hover {
+  background: linear-gradient(180deg, var(--kc-green), var(--kc-green-dark));
+  box-shadow: 0 14px 28px -12px rgba(23, 107, 69, 0.75);
+  transform: translateY(-1px);
+}
+.kc-btn-primary:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+  transform: none;
+}
+.kc-btn-ghost {
+  color: var(--kc-green-dark);
+  border: 1px solid var(--kc-line);
+  background: var(--kc-paper);
+}
+.kc-btn-ghost:hover {
+  border-color: var(--kc-green);
+  background: #fff;
+  transform: translateY(-1px);
+}
+
+/* Shared form controls for portals and dashboards. */
+.kc-input {
+  display: block;
+  width: 100%;
+  min-height: 3.1rem;
+  border: 1px solid var(--kc-line);
+  border-radius: var(--kc-r-md);
+  background: #fff;
+  padding: 0.75rem 1rem;
+  color: var(--kc-ink);
+  font: inherit;
+  font-size: 1rem;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.kc-input::placeholder {
+  color: #9aa09a;
+}
+.kc-input:focus {
+  border-color: var(--kc-green);
+  box-shadow: 0 0 0 4px rgba(31, 138, 91, 0.14);
+}
+
+/* Portal (login) backdrop: same palette, with soft moving light. */
+.kc-auth-brand {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(39, 168, 114, 0.45), transparent 60%),
+    radial-gradient(700px 500px at -10% 110%, rgba(201, 168, 63, 0.22), transparent 60%),
+    linear-gradient(160deg, #176b45 0%, #124c36 55%, #0e3b2a 100%);
+}
+.kc-auth-brand::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.5;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(circle at 30% 30%, #000, transparent 70%);
+  mask-image: radial-gradient(circle at 30% 30%, #000, transparent 70%);
+}
+
+/* Dashboard hero: same family as the login brand panel. */
+.kc-dash-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #fffdf8;
+  background:
+    radial-gradient(800px 420px at 90% -20%, rgba(39, 168, 114, 0.42), transparent 60%),
+    radial-gradient(600px 400px at 0% 120%, rgba(201, 168, 63, 0.2), transparent 60%),
+    linear-gradient(150deg, #176b45 0%, #124c36 60%, #0e3b2a 100%);
+}
+
+/* Soft page background so panels read as surfaces. */
+.kc-dash-canvas {
+  background:
+    radial-gradient(900px 500px at 100% -10%, rgba(39, 168, 114, 0.07), transparent 60%),
+    var(--kc-cream);
+}
+
+/* Table rows respond to the pointer. */
+.kc-rows > * {
+  transition: background-color 0.2s ease, padding-left 0.25s var(--kc-ease);
+}
+.kc-rows > a:hover {
+  background-color: var(--kc-mint);
+  padding-left: 1.5rem;
+}
+
+/* Inner public pages: gentle card interaction (replaces the former flat style). */
+.kc-public-layout:not(:has(.kc-homepage)) article[class~="border"],
+.kc-public-layout:not(:has(.kc-homepage)) a[class~="border"][class*="bg-"] {
+  border-radius: var(--kc-r-lg);
+  transition:
+    transform 0.35s var(--kc-ease),
+    box-shadow 0.35s var(--kc-ease),
+    border-color 0.25s ease;
+}
+.kc-public-layout:not(:has(.kc-homepage)) article[class~="border"]:hover,
+.kc-public-layout:not(:has(.kc-homepage)) a[class~="border"][class*="bg-"]:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--kc-shadow-card);
+}
+
+/* Home page: smoother classic buttons and links. */
+.kc-classic-button:hover {
+  box-shadow: 0 10px 22px -12px rgba(18, 76, 54, 0.45);
+}
+.kc-classic-button-primary {
+  background: linear-gradient(180deg, var(--kc-leaf), var(--kc-green));
+}
+.kc-classic-button-primary:hover {
+  background: linear-gradient(180deg, var(--kc-green), var(--kc-green-dark));
+}
+
+/* Charts */
+.kc-ring-track {
+  stroke: rgba(23, 107, 69, 0.12);
+}
+.kc-bar-track {
+  background: rgba(23, 107, 69, 0.1);
+}
+.kc-bar-fill {
+  background: linear-gradient(90deg, var(--kc-green), var(--kc-green-bright));
+  transform-origin: 0 50%;
+  transition: transform 1.2s var(--kc-ease);
+  transition-delay: var(--kc-d, 0ms);
+}
+
+
+/* ==========================================================================
+   Homepage: faculty slideshow, vibrant accents, consistent rounded corners.
+   Scoped to .kc-homepage / .kc-faculty-* so other pages are unaffected.
+   ========================================================================== */
+.kc-faculty-marquee {
+  position: relative;
+  overflow: hidden;
+  padding: 0.5rem 0 1rem;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+.kc-faculty-track {
+  display: flex;
+  width: max-content;
+  gap: 1.25rem;
+  padding-left: 1.25rem;
+  animation: kc-faculty-scroll var(--kc-faculty-duration, 40s) linear infinite;
+  will-change: transform;
+}
+.kc-faculty-marquee:hover .kc-faculty-track,
+.kc-faculty-marquee:focus-within .kc-faculty-track {
+  animation-play-state: paused;
+}
+@keyframes kc-faculty-scroll {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kc-faculty-track { animation: none; }
+  .kc-faculty-marquee { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+}
+
+.kc-homepage .kc-classic-kicker { color: var(--kc-leaf); font-weight: 600; }
+.kc-homepage .kc-classic-link { color: var(--kc-leaf); font-weight: 600; }
+.kc-homepage .kc-classic-link span {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  background: var(--kc-mint);
+  transition: background-color 0.3s ease, color 0.3s ease, transform 0.35s var(--kc-ease);
+}
+.kc-homepage .kc-classic-link:hover span {
+  background: var(--kc-leaf);
+  color: #fff;
+  transform: translate(2px, -2px);
+}
+.kc-homepage .kc-classic-button { border-radius: 999px; }
+.kc-homepage .kc-panel { border-radius: var(--kc-r-xl); }
+.kc-homepage .kc-panel img { border-radius: inherit; }
+
+
+/* ==========================================================================
+   Landing redesign: reveal motion, vivid bands, interactive accents.
+   Every rule is scoped to .kc-homepage or a landing-only class.
+   ========================================================================== */
+@media (scripting: enabled) {
+  .kc-homepage .kc-reveal {
+    opacity: 0;
+    transform: translate3d(0, 34px, 0);
+    transition-property: opacity, transform;
+    transition-duration: 0.9s;
+    transition-timing-function: var(--kc-ease);
+    transition-delay: var(--kc-reveal-delay, 0ms);
+  }
+  .kc-homepage .kc-reveal[data-reveal-variant="left"] { transform: translate3d(-44px, 0, 0); }
+  .kc-homepage .kc-reveal[data-reveal-variant="right"] { transform: translate3d(44px, 0, 0); }
+  .kc-homepage .kc-reveal[data-reveal-variant="scale"] { transform: scale(0.94); }
+  .kc-homepage .kc-reveal.is-visible { opacity: 1; transform: none; }
+}
+
+.kc-glance {
+  color: #fff;
+  background:
+    radial-gradient(900px 380px at 0% 0%, rgba(39, 168, 114, 0.5), transparent 60%),
+    radial-gradient(700px 360px at 100% 100%, rgba(201, 168, 63, 0.3), transparent 60%),
+    linear-gradient(120deg, #0f4a34 0%, #176b45 55%, #0f7a86 100%);
+}
+
+.kc-faculty-band {
+  color: #fff;
+  background:
+    radial-gradient(800px 420px at 90% 0%, rgba(39, 168, 114, 0.35), transparent 60%),
+    radial-gradient(600px 380px at 0% 100%, rgba(201, 168, 63, 0.2), transparent 60%),
+    linear-gradient(160deg, #0d3b2a 0%, #124c36 55%, #0b3328 100%);
+}
+
+.kc-faculty-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  padding: 0.8rem 1.25rem;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, gap 0.35s var(--kc-ease);
+}
+.kc-faculty-link:hover {
+  gap: 0.9rem;
+  border-color: #fff;
+  background: #fff;
+  color: #124c36;
+}
+
+.kc-accent-bar {
+  height: 4px;
+  background: linear-gradient(90deg, #1f8a5b, #27a872, #c9a83f);
+  transform: scaleX(0.25);
+  transform-origin: left center;
+  transition: transform 0.7s var(--kc-ease);
+}
+.kc-lead-card:hover .kc-accent-bar { transform: scaleX(1); }
+
+.kc-explore-panel {
+  animation: kc-explore-in 0.6s var(--kc-ease) both;
+}
+@keyframes kc-explore-in {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+.kc-orb {
+  animation: kc-orb-drift 16s ease-in-out infinite alternate;
+}
+@keyframes kc-orb-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(34px, -22px, 0) scale(1.08); }
+}
+
+.kc-homepage .kc-classic-kicker { color: var(--kc-leaf); font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  .kc-homepage .kc-reveal { opacity: 1; transform: none; transition: none; }
+  .kc-explore-panel, .kc-orb { animation: none; }
+  .kc-accent-bar { transition: none; transform: none; }
+}
+
+/* Footer: two columns from desktop width (plain CSS so it always applies). */
+.kc-footer-main {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 1024px) {
+  .kc-footer-main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 5rem;
+    align-items: stretch;
+  }
+}
+
+/* ==========================================================================
+   Subpage system: shares the landing page's tokens (radii, greens, golds,
+   motion) so inner pages read as part of the same site. Landing rules are
+   untouched; everything here is prefixed kc-sub- or reuses landing classes.
+   ========================================================================== */
+.kc-sub-page {
+  background: #f7f5ef;
+  color: #242824;
+}
+.kc-sub-hero {
+  position: relative;
+  isolation: isolate;
+  color: #fff;
+  background:
+    radial-gradient(800px 420px at 90% -10%, rgba(39, 168, 114, 0.38), transparent 60%),
+    radial-gradient(600px 380px at 0% 110%, rgba(201, 168, 63, 0.22), transparent 60%),
+    linear-gradient(150deg, #176b45 0%, #124c36 60%, #0e3b2a 100%);
+  animation: kc-fade-up 0.85s var(--kc-ease) both;
+}
+.kc-sub-hero-kicker {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #6fe0a9;
+}
+.kc-sub-panel {
+  border: 1px solid #e4e2da;
+  border-radius: var(--kc-r-xl);
+  background: #fffdf8;
+  box-shadow: var(--kc-shadow-card);
+  transition:
+    transform 0.5s var(--kc-ease),
+    box-shadow 0.5s var(--kc-ease),
+    border-color 0.3s ease;
+}
+.kc-sub-panel:hover {
+  transform: translateY(-4px);
+  border-color: rgba(23, 107, 69, 0.35);
+  box-shadow: var(--kc-shadow-lift);
+}
+.kc-sub-year {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: #f6e9bf;
+  padding: 0.35rem 0.8rem;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8a6a12;
+}
+.kc-sub-row {
+  transition: background-color 0.3s ease, padding-left 0.35s var(--kc-ease);
+}
+.kc-sub-row:hover {
+  background-color: #e3f2e9;
+  padding-left: 1.5rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kc-sub-hero { animation: none; }
+  .kc-sub-panel, .kc-sub-row { transition: none; }
+  .kc-sub-panel:hover { transform: none; }
+  .kc-sub-row:hover { padding-left: 1.5rem; }
+}
+
+/* Full-width subpage hero: photo bleeds edge to edge, shaded like the landing slideshow. */
+.kc-sub-hero-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgba(6, 28, 20, 0.8) 0%, rgba(6, 28, 20, 0.4) 60%, rgba(6, 28, 20, 0.22) 100%),
+    linear-gradient(0deg, rgba(5, 22, 16, 0.85) 0%, rgba(5, 22, 16, 0.1) 70%);
+}
+
+/* ---------- Vertical achievements ticker ---------- */
+.kc-ticker-track {
+  display: flex;
+  flex-direction: column;
+  animation: kc-ticker-up linear infinite;
+}
+@keyframes kc-ticker-up {
+  from { transform: translateY(0); }
+  to { transform: translateY(-50%); }
+}
+.kc-ticker-panel:hover .kc-ticker-track,
+.kc-ticker-panel:focus-within .kc-ticker-track {
+  animation-play-state: paused;
+}
+.kc-ticker-fade {
+  background: linear-gradient(to bottom, #fffdf8, rgba(255, 253, 248, 0));
+}
+.kc-ticker-fade-bottom {
+  background: linear-gradient(to top, #fffdf8, rgba(255, 253, 248, 0));
+}
+@media (prefers-reduced-motion: reduce) {
+  .kc-ticker-track { animation: none; }
+  .kc-ticker-panel { overflow-y: auto; }
+  .kc-ticker-track ul[aria-hidden="true"] { display: none; }
+}

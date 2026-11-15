@@ -1,0 +1,99 @@
+/* KCMSC administration.
+   Uses the same corner scale, type scale and motion as the rest of the site
+   (see the "unified design layer" in globals.css). Scoped to the admin
+   interface. No data, routes or auth logic is changed. */
+.kc-admin {
+  --admin-paper: #fffdf8;
+  --admin-canvas: #f5f4ee;
+  --admin-ink: #242824;
+  --admin-green: #176b45;
+  --admin-green-dark: #124c36;
+  --admin-muted: #69716b;
+  --admin-line: #d9d8cf;
+  background:
+    radial-gradient(900px 500px at 100% -10%, rgba(39, 168, 114, 0.07), transparent 60%),
+    var(--admin-canvas);
+  color: var(--admin-ink);
+}
+
+.kc-admin a,
+.kc-admin button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Default corners for admin surfaces that carry no explicit rounded-* class.
+   :where() keeps specificity at zero, so any rounded-* utility still wins. */
+:where(.kc-admin main) :where(section, form, article, aside)[class~="border"] {
+  border-radius: var(--kc-r-lg);
+}
+:where(.kc-admin main) :where(div, a, button, label)[class~="border"][class*="bg-["] {
+  border-radius: var(--kc-r-md);
+}
+:where(.kc-admin) :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  border-radius: var(--kc-r-md);
+}
+:where(.kc-admin) :where(button) {
+  border-radius: var(--kc-r-md);
+}
+
+/* Borders and controls. */
+.kc-admin [class*="border-[#d9d8cf]"],
+.kc-admin [class*="border-[#e4e2da]"] {
+  border-color: var(--admin-line);
+}
+.kc-admin input:not([type="checkbox"]):not([type="radio"]),
+.kc-admin select,
+.kc-admin textarea {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.kc-admin input:not([type="checkbox"]):not([type="radio"]):focus,
+.kc-admin select:focus,
+.kc-admin textarea:focus {
+  border-color: var(--admin-green);
+  box-shadow: 0 0 0 4px rgba(31, 138, 91, 0.14);
+}
+
+/* Tables: clear records with a calm hover state. */
+.kc-admin table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.kc-admin th {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.kc-admin tr {
+  border-color: var(--admin-line);
+}
+.kc-admin tbody tr {
+  transition: background-color 0.2s ease;
+}
+.kc-admin tbody tr:hover {
+  background-color: rgba(227, 242, 233, 0.55);
+}
+
+.kc-admin button:focus-visible,
+.kc-admin a:focus-visible,
+.kc-admin input:focus-visible,
+.kc-admin select:focus-visible,
+.kc-admin textarea:focus-visible {
+  outline: 2px solid var(--admin-green);
+  outline-offset: 2px;
+}
+
+.kc-admin main section {
+  min-width: 0;
+}
+.kc-admin main h1,
+.kc-admin main h2,
+.kc-admin main h3 {
+  text-wrap: balance;
+}
+
+@media (max-width: 767px) {
+  .kc-admin main > div {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+}
