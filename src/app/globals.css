@@ -709,9 +709,9 @@ summary {
 
 .kc-career-modal-cover {
   position: relative;
-  flex: 0 0 235px;
-  overflow: hidden;
-  background: #124c36;
+  flex: 0 0 auto;
+  overflow: visible;
+  background: #f0eee6;
 }
 
 .kc-career-modal-body {
@@ -770,9 +770,6 @@ summary {
 }
 
 @media (min-width: 640px) {
-  .kc-career-modal-cover {
-    flex-basis: 270px;
-  }
   .kc-career-modal-body {
     padding: 32px;
   }
@@ -798,9 +795,6 @@ summary {
     width: 100%;
     max-height: 95dvh;
     border-radius: var(--kc-r-xl) var(--kc-r-xl) 0 0;
-  }
-  .kc-career-modal-cover {
-    flex-basis: 210px;
   }
   .kc-career-modal-body {
     padding: 22px 20px max(22px, env(safe-area-inset-bottom));

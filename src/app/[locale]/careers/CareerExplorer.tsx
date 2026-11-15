@@ -149,19 +149,14 @@ export default function CareerExplorer({ careers, locale, emptyMessage }: Props)
                       type="button"
                       onClick={() => setSelectedId(career.id)}
                       aria-label={`${isBn ? "বিস্তারিত দেখুন" : "View details for"} ${title}`}
-                      className="kc-job-thumb relative block h-48 w-full overflow-hidden text-left sm:h-52"
+                      className="block w-full px-5 pt-6 text-left sm:px-6 sm:pt-7"
                     >
-                      <img
-                        src={career.imageData || FALLBACK_IMAGE}
-                        alt=""
-                        className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                        loading="lazy"
-                      />
-                      <span className="absolute inset-0 bg-gradient-to-t from-[#0b3024]/80 via-[#0b3024]/10 to-[#0b3024]/5" />
-                      <span className="absolute bottom-5 left-5 right-5 font-heading text-2xl leading-tight text-white sm:text-3xl">{title}</span>
+                      <h3 className="font-heading text-2xl leading-tight text-[#124c36] transition-colors group-hover:text-[#176b45] sm:text-3xl">
+                        {title}
+                      </h3>
                     </button>
 
-                    <div className="flex flex-1 flex-col p-5 sm:p-6">
+                    <div className="flex flex-1 flex-col p-5 pt-4 sm:p-6 sm:pt-4">
                       <p className="line-clamp-3 min-h-[4.5rem] text-sm leading-6 text-[#69716b]">{description}</p>
 
                       <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-[#e7e5dc] pt-4">
@@ -201,25 +196,29 @@ export default function CareerExplorer({ careers, locale, emptyMessage }: Props)
       {selected ? (
         <div className="kc-career-modal-layer" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedId(null); }}>
           <section role="dialog" aria-modal="true" aria-labelledby="kc-career-modal-title" className="kc-career-modal">
-            <div className="kc-career-modal-cover">
-              <img src={selected.imageData || FALLBACK_IMAGE} alt="" className="h-full w-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#092e22]/90 via-[#092e22]/25 to-[#092e22]/10" />
-              <button
-                type="button"
-                onClick={() => setSelectedId(null)}
-                aria-label={isBn ? "বন্ধ করুন" : "Close details"}
-                className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/60 bg-black/20 text-xl text-white backdrop-blur-sm transition hover:bg-white hover:text-[#124c36]"
-              >
-                ×
-              </button>
-              <div className="absolute bottom-6 left-6 right-6 sm:bottom-8 sm:left-8">
-                <h2 id="kc-career-modal-title" className="max-w-3xl font-heading text-3xl leading-tight text-white sm:text-5xl">
-                  {isBn ? selected.titleBn : selected.titleEn}
-                </h2>
+            {selected.imageData ? (
+              <div className="kc-career-modal-cover">
+                <img
+                  src={selected.imageData}
+                  alt={isBn ? `সম্পূর্ণ ${selected.titleBn} বিজ্ঞপ্তি` : `Full ${selected.titleEn} vacancy notice`}
+                  className="block h-auto max-h-[70vh] w-full object-contain"
+                />
               </div>
-            </div>
+            ) : null}
+
+            <button
+              type="button"
+              onClick={() => setSelectedId(null)}
+              aria-label={isBn ? "বন্ধ করুন" : "Close details"}
+              className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-[#d9d8cf] bg-white/90 text-xl text-[#124c36] shadow-sm backdrop-blur-sm transition hover:bg-[#124c36] hover:text-white"
+            >
+              ×
+            </button>
 
             <div className="kc-career-modal-body">
+              <h2 id="kc-career-modal-title" className="mb-6 font-heading text-3xl leading-tight text-[#124c36] sm:text-4xl">
+                {isBn ? selected.titleBn : selected.titleEn}
+              </h2>
               <dl className="grid grid-cols-2 gap-4 border-b border-[#e4e2d8] pb-6 text-sm">
                 <div>
                   <dt className="text-[12px] font-semibold uppercase tracking-[0.15em] text-[#858a80]">{publishedLabel}</dt>

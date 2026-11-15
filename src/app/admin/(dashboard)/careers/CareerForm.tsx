@@ -163,7 +163,7 @@ export function CareerForm({
       <section className="rounded-2xl border border-border bg-white p-5 sm:p-7">
         <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-primary">02 · Post image</p>
         <h2 className="mt-2 font-heading text-xl text-ink">Choose the image</h2>
-        <p className="mt-1 text-sm leading-6 text-ink-muted">Drag a photo here or browse your computer. The image is resized before saving. It appears on the card and at the top of the popup.</p>
+        <p className="mt-1 text-sm leading-6 text-ink-muted">Upload the complete vacancy poster. The full image is shown in the details popup without cropping.</p>
         <input type="hidden" name="imageData" value={imageData} />
         <div
           onDragOver={(event) => { event.preventDefault(); setDragging(true); }}
