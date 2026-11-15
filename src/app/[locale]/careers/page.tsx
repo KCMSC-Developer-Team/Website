@@ -8,20 +8,18 @@ async function getPublishedCareers() {
   try {
     return await prisma.career.findMany({
       where: { isPublished: true },
-      orderBy: { createdAt: "desc" },
+      orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
       select: {
         id: true,
         titleEn: true,
         titleBn: true,
         descriptionEn: true,
         descriptionBn: true,
-        summaryEn: true,
-        summaryBn: true,
-        categoryEn: true,
-        categoryBn: true,
         imageData: true,
-        deadline: true,
+        publishedAt: true,
         createdAt: true,
+        deadline: true,
+        applyUrl: true,
       },
     });
   } catch {
@@ -31,28 +29,19 @@ async function getPublishedCareers() {
 
 export default async function CareersPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams?: Promise<{ applied?: string; error?: string }>;
 }) {
   if (!isLocale((await params).locale)) notFound();
 
   const locale: Locale = (await params).locale as Locale;
   const page = getDictionary(locale).careersPage;
-  const careers = (await getPublishedCareers())?.map((career) => ({
-    ...career,
-    descriptionEn: sanitizeRichText(career.descriptionEn),
-    descriptionBn: sanitizeRichText(career.descriptionBn),
-  })) ?? null;
+  const careers =
+    (await getPublishedCareers())?.map((career) => ({
+      ...career,
+      descriptionEn: sanitizeRichText(career.descriptionEn),
+      descriptionBn: sanitizeRichText(career.descriptionBn),
+    })) ?? null;
 
-  return (
-    <CareerExplorer
-      careers={careers}
-      locale={locale}
-      emptyMessage={page.empty}
-      applied={(await searchParams)?.applied}
-      error={(await searchParams)?.error}
-    />
-  );
+  return <CareerExplorer careers={careers} locale={locale} emptyMessage={page.empty} />;
 }

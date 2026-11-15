@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { applyForCareerAction } from "./actions";
 
 type CareerItem = {
   id: string;
@@ -9,67 +8,33 @@ type CareerItem = {
   titleBn: string;
   descriptionEn: string;
   descriptionBn: string;
-  summaryEn: string | null;
-  summaryBn: string | null;
-  categoryEn: string | null;
-  categoryBn: string | null;
   imageData: string | null;
-  deadline: Date | string | null;
+  publishedAt: Date | string | null;
   createdAt: Date | string;
+  deadline: Date | string | null;
+  applyUrl: string | null;
 };
 
 type Props = {
   careers: CareerItem[] | null;
   locale: "en" | "bn";
   emptyMessage: string;
-  applied?: string;
-  error?: string;
 };
 
-function roleVisual(title: string) {
-  const value = title.toLowerCase();
-  if (/developer|software|ict|it |technology|web/.test(value)) {
-    return {
-      category: "Technology",
-      image: "/kcmsc/facilities/ict_olympiad_at_kc.jpg",
-      number: "01",
-    };
-  }
-  if (/chem|lab|science|physics|biology/.test(value)) {
-    return {
-      category: "Science & Laboratory",
-      image: "/kcmsc/facilities/teacher_taking_class.jpg",
-      number: "02",
-    };
-  }
-  if (/teacher|faculty|academic|instructor/.test(value)) {
-    return {
-      category: "Teaching & Learning",
-      image: "/kcmsc/facilities/students_at_library.jpg",
-      number: "03",
-    };
-  }
-  if (/admin|office|account|finance|hr|human resource/.test(value)) {
-    return {
-      category: "Administration",
-      image: "/kcmsc/about/leadership-gathering.jpg",
-      number: "04",
-    };
-  }
-  return {
-    category: "School Operations",
-    image: "/kcmsc/hero/kcmsc-building.jpg",
-    number: "05",
-  };
-}
+const FALLBACK_IMAGE = "/kcmsc/hero/kcmsc-building.jpg";
 
-function getDeadline(deadline: Date | string | null, locale: "en" | "bn") {
-  if (!deadline) return locale === "bn" ? "পরবর্তী ঘোষণা পর্যন্ত" : "Until further notice";
-  return new Date(deadline).toLocaleDateString(locale === "bn" ? "bn-BD" : "en-GB", {
+function formatDate(value: Date | string | null, locale: "en" | "bn") {
+  if (!value) return null;
+  return new Date(value).toLocaleDateString(locale === "bn" ? "bn-BD" : "en-GB", {
     day: "numeric",
     month: "short",
     year: "numeric",
   });
+}
+
+function deadlineLabel(deadline: Date | string | null, locale: "en" | "bn") {
+  if (!deadline) return locale === "bn" ? "পরবর্তী ঘোষণা পর্যন্ত" : "Until further notice";
+  return formatDate(deadline, locale);
 }
 
 function hasDeadlinePassed(deadline: Date | string | null) {
@@ -79,11 +44,14 @@ function hasDeadlinePassed(deadline: Date | string | null) {
   return new Date() > end;
 }
 
-export default function CareerExplorer({ careers, locale, emptyMessage, applied, error }: Props) {
+function plainText(html: string) {
+  return html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+}
+
+export default function CareerExplorer({ careers, locale, emptyMessage }: Props) {
   const isBn = locale === "bn";
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = careers?.find((career) => career.id === selectedId) ?? null;
-  const selectedTitle = selected ? (isBn ? selected.titleBn : selected.titleEn) : "";
 
   useEffect(() => {
     if (!selected) return;
@@ -98,6 +66,9 @@ export default function CareerExplorer({ careers, locale, emptyMessage, applied,
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [selected]);
+
+  const publishedLabel = isBn ? "প্রকাশের তারিখ" : "Published";
+  const deadlineText = isBn ? "শেষ তারিখ" : "Deadline";
 
   return (
     <>
@@ -156,60 +127,61 @@ export default function CareerExplorer({ careers, locale, emptyMessage, applied,
                 {isBn ? "বর্তমান সুযোগ" : "Open positions"}<span className="text-[#b59a4a]">.</span>
               </h2>
             </div>
-            <div className="flex max-w-lg items-center justify-between gap-6 sm:justify-end">
-              <p className="max-w-xs text-xs leading-6 text-[#69716b] sm:text-sm">
-                {isBn ? "পদ সম্পর্কে বিস্তারিত দেখতে নির্বাচন করুন।" : "Explore the role first. Open its details to learn more and submit your application."}
-              </p>
-              <span className="shrink-0 rounded-full border border-[#d9d8cf] px-3 py-2 text-[12px] font-medium uppercase tracking-wider text-[#526258]">
-                {String(careers?.length ?? 0).padStart(2, "0")} {isBn ? "টি পদ" : "roles"}
-              </span>
-            </div>
+            <span className="shrink-0 rounded-full border border-[#d9d8cf] px-3 py-2 text-[12px] font-medium uppercase tracking-wider text-[#526258]">
+              {String(careers?.length ?? 0).padStart(2, "0")} {isBn ? "টি পদ" : "roles"}
+            </span>
           </div>
 
-          {applied === "1" ? <div role="status" className="mb-7 rounded-xl border border-[#b9d9c7] bg-[#edf8f1] px-5 py-4 text-sm text-[#176b45]">{isBn ? "আপনার চাকরির আবেদন সফলভাবে জমা হয়েছে।" : "Your application has been submitted successfully. Thank you for your interest."}</div> : null}
-          {error === "closed" ? <div role="alert" className="mb-7 rounded-xl border border-[#ead6c8] bg-[#fff6ef] px-5 py-4 text-sm text-[#9b4d28]">{isBn ? "এই পদটির আবেদন বর্তমানে বন্ধ রয়েছে।" : "Applications for this position are currently closed."}</div> : null}
-          {error === "invalid" ? <div role="alert" className="mb-7 rounded-xl border border-[#ead6c8] bg-[#fff6ef] px-5 py-4 text-sm text-[#9b4d28]">{isBn ? "অনুগ্রহ করে ফর্মের তথ্যগুলো সঠিকভাবে পূরণ করুন।" : "Please check the application form and try again."}</div> : null}
-
           {!careers || careers.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#d9d8cf] bg-white/50 px-6 py-16 text-center sm:px-12">
-              <p className="kc-section-label">{isBn ? "নতুন সুযোগের অপেক্ষায়" : "NOTHING OPEN JUST YET"}</p>
-              <h3 className="mt-4 font-heading text-3xl text-[#124c36]">{isBn ? "এই মুহূর্তে কোনো পদ খোলা নেই" : "The next opportunity is still ahead."}</h3>
-              <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-[#69716b]">{emptyMessage}</p>
-            </div>
+            <p className="rounded-xl border border-dashed border-[#d9d8cf] p-10 text-center text-[#69716b]">{emptyMessage}</p>
           ) : (
-            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
               {careers.map((career, index) => {
                 const title = isBn ? career.titleBn : career.titleEn;
-                const fullDescription = isBn ? career.descriptionBn : career.descriptionEn;
-                const description = (isBn ? career.summaryBn : career.summaryEn) || fullDescription.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-                const visual = roleVisual(career.titleEn);
-                const cardImage = career.imageData || visual.image;
-                const cardCategory = (isBn ? career.categoryBn : career.categoryEn) || visual.category;
-                const closed = hasDeadlinePassed(career.deadline);
+                const description = plainText(isBn ? career.descriptionBn : career.descriptionEn);
+                const published = formatDate(career.publishedAt ?? career.createdAt, locale);
                 return (
-                  <article key={career.id} className="kc-job-card group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#d9d8cf] bg-[#fffdf8] transition duration-300 hover:-translate-y-1 hover:border-[#b7c6b8] hover:shadow-[0_22px_55px_rgba(18,76,54,0.10)]">
-                    <button type="button" onClick={() => setSelectedId(career.id)} aria-label={`${isBn ? "বিস্তারিত দেখুন" : "View details for"} ${title}`} className="kc-job-thumb relative block h-48 w-full overflow-hidden text-left sm:h-52">
-                      <img src={cardImage} alt="" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" loading="lazy" />
+                  <article
+                    key={career.id}
+                    className="kc-job-card group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#d9d8cf] bg-[#fffdf8] transition duration-300 hover:-translate-y-1 hover:border-[#b7c6b8] hover:shadow-[0_22px_55px_rgba(18,76,54,0.10)]"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setSelectedId(career.id)}
+                      aria-label={`${isBn ? "বিস্তারিত দেখুন" : "View details for"} ${title}`}
+                      className="kc-job-thumb relative block h-48 w-full overflow-hidden text-left sm:h-52"
+                    >
+                      <img
+                        src={career.imageData || FALLBACK_IMAGE}
+                        alt=""
+                        className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                        loading="lazy"
+                      />
                       <span className="absolute inset-0 bg-gradient-to-t from-[#0b3024]/80 via-[#0b3024]/10 to-[#0b3024]/5" />
-                      <span className="absolute left-5 top-5 rounded-full border border-white/40 bg-black/15 px-3 py-1.5 text-[12px] font-semibold uppercase tracking-[0.16em] text-white backdrop-blur-sm">{cardCategory}</span>
-                      <span className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full border border-white/50 text-xs text-white backdrop-blur-sm">{String(index + 1).padStart(2, "0")}</span>
                       <span className="absolute bottom-5 left-5 right-5 font-heading text-2xl leading-tight text-white sm:text-3xl">{title}</span>
                     </button>
+
                     <div className="flex flex-1 flex-col p-5 sm:p-6">
-                      <div className="flex items-center gap-2 text-[12px] font-medium uppercase tracking-[0.13em]">
-                        <span className={`h-1.5 w-1.5 rounded-full ${closed ? "bg-[#a36b50]" : "bg-[#278653]"}`} />
-                        <span className={closed ? "text-[#a36b50]" : "text-[#26744b]"}>{closed ? (isBn ? "আবেদন বন্ধ" : "Applications closed") : (isBn ? "আবেদন চলছে" : "Accepting applications")}</span>
-                      </div>
-                      <p className="mt-3 line-clamp-3 min-h-[4.5rem] text-sm leading-6 text-[#69716b]">{description}</p>
-                      <div className="mt-5 flex items-end justify-between gap-3 border-t border-[#e7e5dc] pt-4">
+                      <p className="line-clamp-3 min-h-[4.5rem] text-sm leading-6 text-[#69716b]">{description}</p>
+
+                      <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-[#e7e5dc] pt-4">
                         <div>
-                          <p className="text-[12px] font-semibold uppercase tracking-[0.15em] text-[#858a80]">{isBn ? "শেষ তারিখ" : "DEADLINE"}</p>
-                          <p className="mt-1 text-xs font-medium text-[#37483c]">{getDeadline(career.deadline, locale)}</p>
+                          <dt className="text-[12px] font-semibold uppercase tracking-[0.15em] text-[#858a80]">{publishedLabel}</dt>
+                          <dd className="mt-1 text-xs font-medium text-[#37483c]">{published ?? "—"}</dd>
                         </div>
-                        <button type="button" onClick={() => setSelectedId(career.id)} className="inline-flex min-h-10 shrink-0 items-center gap-3 rounded-full bg-[#176b45] px-4 text-xs font-semibold text-white transition hover:bg-[#124c36] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176b45]">
-                          {isBn ? "বিস্তারিত" : "View role"}<span aria-hidden="true">↗</span>
-                        </button>
-                      </div>
+                        <div>
+                          <dt className="text-[12px] font-semibold uppercase tracking-[0.15em] text-[#858a80]">{deadlineText}</dt>
+                          <dd className="mt-1 text-xs font-medium text-[#37483c]">{deadlineLabel(career.deadline, locale)}</dd>
+                        </div>
+                      </dl>
+
+                      <button
+                        type="button"
+                        onClick={() => setSelectedId(career.id)}
+                        className="mt-5 inline-flex min-h-10 w-fit items-center gap-3 rounded-full bg-[#176b45] px-4 text-xs font-semibold text-white transition hover:bg-[#124c36] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176b45]"
+                      >
+                        {isBn ? "বিস্তারিত" : "View role"}<span aria-hidden="true">↗</span>
+                      </button>
                     </div>
                   </article>
                 );
@@ -230,43 +202,66 @@ export default function CareerExplorer({ careers, locale, emptyMessage, applied,
         <div className="kc-career-modal-layer" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedId(null); }}>
           <section role="dialog" aria-modal="true" aria-labelledby="kc-career-modal-title" className="kc-career-modal">
             <div className="kc-career-modal-cover">
-              <img src={selected.imageData || roleVisual(selected.titleEn).image} alt="" className="h-full w-full object-cover" />
+              <img src={selected.imageData || FALLBACK_IMAGE} alt="" className="h-full w-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-[#092e22]/90 via-[#092e22]/25 to-[#092e22]/10" />
-              <button type="button" onClick={() => setSelectedId(null)} aria-label={isBn ? "বন্ধ করুন" : "Close details"} className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/60 bg-black/20 text-xl text-white backdrop-blur-sm transition hover:bg-white hover:text-[#124c36]">×</button>
+              <button
+                type="button"
+                onClick={() => setSelectedId(null)}
+                aria-label={isBn ? "বন্ধ করুন" : "Close details"}
+                className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/60 bg-black/20 text-xl text-white backdrop-blur-sm transition hover:bg-white hover:text-[#124c36]"
+              >
+                ×
+              </button>
               <div className="absolute bottom-6 left-6 right-6 sm:bottom-8 sm:left-8">
-                <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-[#e0d09b]">{(isBn ? selected.categoryBn : selected.categoryEn) || roleVisual(selected.titleEn).category}</p>
-                <h2 id="kc-career-modal-title" className="mt-3 max-w-3xl font-heading text-3xl leading-tight text-white sm:text-5xl">{selectedTitle}</h2>
-                <p className="mt-3 text-xs text-white/75">{isBn ? "আবেদনের শেষ তারিখ" : "Application deadline"}: {getDeadline(selected.deadline, locale)}</p>
+                <h2 id="kc-career-modal-title" className="max-w-3xl font-heading text-3xl leading-tight text-white sm:text-5xl">
+                  {isBn ? selected.titleBn : selected.titleEn}
+                </h2>
               </div>
             </div>
+
             <div className="kc-career-modal-body">
-              <div className="border-b border-[#e4e2d8] pb-6">
-                <p className="kc-section-label">{isBn ? "পদের বিবরণ" : "ABOUT THE ROLE"}</p>
-                <div className="kc-career-rich-content mt-3 text-sm leading-7 text-[#5f6c62]" dangerouslySetInnerHTML={{ __html: (isBn ? selected.descriptionBn : selected.descriptionEn) }} />
+              <dl className="grid grid-cols-2 gap-4 border-b border-[#e4e2d8] pb-6 text-sm">
+                <div>
+                  <dt className="text-[12px] font-semibold uppercase tracking-[0.15em] text-[#858a80]">{publishedLabel}</dt>
+                  <dd className="mt-1 font-medium text-[#37483c]">{formatDate(selected.publishedAt ?? selected.createdAt, locale) ?? "—"}</dd>
+                </div>
+                <div>
+                  <dt className="text-[12px] font-semibold uppercase tracking-[0.15em] text-[#858a80]">{deadlineText}</dt>
+                  <dd className="mt-1 font-medium text-[#37483c]">{deadlineLabel(selected.deadline, locale)}</dd>
+                </div>
+              </dl>
+
+              <div className="border-b border-[#e4e2d8] py-6">
+                <div
+                  className="kc-career-rich-content text-sm leading-7 text-[#5f6c62]"
+                  dangerouslySetInnerHTML={{ __html: isBn ? selected.descriptionBn : selected.descriptionEn }}
+                />
               </div>
-              {hasDeadlinePassed(selected.deadline) ? (
-                <div className="mt-6 rounded-xl border border-[#ead6c8] bg-[#fff6ef] p-5 text-sm leading-6 text-[#9b4d28]">{isBn ? "এই পদের আবেদনের সময়সীমা শেষ হয়েছে।" : "Applications for this position have closed. Please explore other open roles."}</div>
-              ) : (
-                <form action={applyForCareerAction} className="mt-7">
-                  <input type="hidden" name="careerId" value={selected.id} />
-                  <input type="hidden" name="locale" value={locale} />
-                  <p className="kc-section-label">{isBn ? "আবেদন করুন" : "YOUR APPLICATION"}</p>
-                  <h3 className="mt-2 font-heading text-2xl text-[#124c36]">{isBn ? "আপনার তথ্য জমা দিন" : "Take the next step."}</h3>
-                  <p className="mt-2 text-xs leading-6 text-[#7a817a]">{isBn ? "* চিহ্নিত ক্ষেত্রগুলো আবশ্যক।" : "Fields marked * are required."}</p>
-                  <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                    <div><label htmlFor={`fullName-${selected.id}`} className="kc-form-label">{isBn ? "পূর্ণ নাম" : "Full name"} *</label><input id={`fullName-${selected.id}`} name="fullName" autoComplete="name" required className="kc-form-input" /></div>
-                    <div><label htmlFor={`email-${selected.id}`} className="kc-form-label">Email *</label><input id={`email-${selected.id}`} name="email" type="email" autoComplete="email" required className="kc-form-input" /></div>
-                    <div><label htmlFor={`phone-${selected.id}`} className="kc-form-label">{isBn ? "মোবাইল নম্বর" : "Phone number"} *</label><input id={`phone-${selected.id}`} name="phone" type="tel" autoComplete="tel" required className="kc-form-input" /></div>
-                    <div><label htmlFor={`qualification-${selected.id}`} className="kc-form-label">{isBn ? "শিক্ষাগত যোগ্যতা" : "Qualification"}</label><input id={`qualification-${selected.id}`} name="qualification" className="kc-form-input" /></div>
-                    <div className="sm:col-span-2"><label htmlFor={`experience-${selected.id}`} className="kc-form-label">{isBn ? "অভিজ্ঞতা" : "Experience"}</label><textarea id={`experience-${selected.id}`} name="experience" rows={3} className="kc-form-input resize-y" /></div>
-                    <div className="sm:col-span-2"><label htmlFor={`coverLetter-${selected.id}`} className="kc-form-label">{isBn ? "কভার লেটার / অতিরিক্ত তথ্য" : "Cover letter / additional information"}</label><textarea id={`coverLetter-${selected.id}`} name="coverLetter" rows={4} maxLength={5000} className="kc-form-input resize-y" /><p className="mt-1 text-right text-[12px] text-[#858a80]">{isBn ? "সর্বোচ্চ ৫,০০০ অক্ষর" : "Maximum 5,000 characters"}</p></div>
-                  </div>
-                  <div className="mt-6 flex flex-col-reverse gap-3 border-t border-[#e4e2d8] pt-5 sm:flex-row sm:items-center sm:justify-between">
-                    <button type="button" onClick={() => setSelectedId(null)} className="kc-classic-button kc-classic-button-outline">{isBn ? "ফিরে যান" : "Back to positions"}</button>
-                    <button type="submit" className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-[#176b45] px-6 text-xs font-semibold text-white transition hover:bg-[#124c36]">{isBn ? "আবেদন জমা দিন" : "Submit application"}<span aria-hidden="true">↗</span></button>
-                  </div>
-                </form>
-              )}
+
+              <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <button type="button" onClick={() => setSelectedId(null)} className="kc-classic-button kc-classic-button-outline">
+                  {isBn ? "ফিরে যান" : "Back to positions"}
+                </button>
+
+                {hasDeadlinePassed(selected.deadline) ? (
+                  <p className="rounded-xl border border-[#ead6c8] bg-[#fff6ef] px-4 py-3 text-sm text-[#9b4d28]">
+                    {isBn ? "এই পদের আবেদনের সময়সীমা শেষ হয়েছে।" : "Applications for this position have closed."}
+                  </p>
+                ) : selected.applyUrl ? (
+                  <a
+                    href={selected.applyUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-[#176b45] px-6 text-xs font-semibold text-white transition hover:bg-[#124c36]"
+                  >
+                    {isBn ? "এখনই আবেদন করুন" : "Apply now"}<span aria-hidden="true">↗</span>
+                  </a>
+                ) : (
+                  <p className="text-sm text-[#7a817a]">
+                    {isBn ? "আবেদনের লিংক শীঘ্রই প্রকাশ করা হবে।" : "The application link will be announced soon."}
+                  </p>
+                )}
+              </div>
             </div>
           </section>
         </div>

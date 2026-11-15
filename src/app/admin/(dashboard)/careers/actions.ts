@@ -11,13 +11,10 @@ import { sanitizeRichText } from "@/lib/rich-text";
 const careerSchema = z.object({
   titleEn: z.string().trim().min(1).max(160),
   titleBn: z.string().trim().min(1).max(160),
-  summaryEn: z.string().trim().min(1).max(500),
-  summaryBn: z.string().trim().min(1).max(500),
-  categoryEn: z.string().trim().max(80).optional(),
-  categoryBn: z.string().trim().max(80).optional(),
   descriptionEn: z.string().min(1).max(30000),
   descriptionBn: z.string().min(1).max(30000),
   imageData: z.string().max(1_000_000).optional(),
+  publishedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a published date."),
   deadline: z.string().optional(),
   isPublished: z.boolean(),
 });
@@ -27,27 +24,33 @@ function parseForm(formData: FormData) {
   if (rawImage && !/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(rawImage)) {
     throw new Error("Invalid image format. Please upload a JPG, PNG or WebP image.");
   }
+
+  const applyUrl = String(formData.get("applyUrl") ?? "").trim();
+  if (applyUrl && !/^https?:\/\/\S+$/i.test(applyUrl)) {
+    throw new Error("The apply link must start with http:// or https://");
+  }
+
   const data = careerSchema.parse({
     titleEn: formData.get("titleEn"),
     titleBn: formData.get("titleBn"),
-    summaryEn: formData.get("summaryEn"),
-    summaryBn: formData.get("summaryBn"),
-    categoryEn: formData.get("categoryEn") || "",
-    categoryBn: formData.get("categoryBn") || "",
     descriptionEn: formData.get("descriptionEn"),
     descriptionBn: formData.get("descriptionBn"),
     imageData: rawImage || undefined,
+    publishedAt: formData.get("publishedAt"),
     deadline: formData.get("deadline") || undefined,
     isPublished: formData.get("isPublished") === "on",
   });
+
   return {
-    ...data,
+    titleEn: data.titleEn,
+    titleBn: data.titleBn,
     descriptionEn: sanitizeRichText(data.descriptionEn),
     descriptionBn: sanitizeRichText(data.descriptionBn),
-    categoryEn: data.categoryEn || null,
-    categoryBn: data.categoryBn || null,
     imageData: data.imageData || null,
+    publishedAt: new Date(`${data.publishedAt}T00:00:00.000Z`),
     deadline: data.deadline ? new Date(`${data.deadline}T23:59:59.999Z`) : null,
+    applyUrl: applyUrl || null,
+    isPublished: data.isPublished,
   };
 }
 

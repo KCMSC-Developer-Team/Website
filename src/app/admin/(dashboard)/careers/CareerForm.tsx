@@ -8,12 +8,10 @@ type CareerDefaults = {
   titleBn?: string;
   descriptionEn?: string;
   descriptionBn?: string;
-  summaryEn?: string | null;
-  summaryBn?: string | null;
-  categoryEn?: string | null;
-  categoryBn?: string | null;
   imageData?: string | null;
+  publishedAt?: Date | null;
   deadline?: Date | null;
+  applyUrl?: string | null;
   isPublished?: boolean;
 };
 
@@ -133,6 +131,7 @@ export function CareerForm({
   const [imageError, setImageError] = useState("");
   const [dragging, setDragging] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const today = new Date().toISOString().slice(0, 10);
 
   async function chooseImage(file?: File) {
     if (!file) return;
@@ -147,9 +146,8 @@ export function CareerForm({
   return (
     <form action={action} className="max-w-5xl space-y-8">
       <section className="rounded-2xl border border-border bg-white p-5 sm:p-7">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-primary">01 · Vacancy identity</p>
-        <h2 className="mt-2 font-heading text-xl text-ink">What visitors see first</h2>
-        <p className="mt-1 text-sm leading-6 text-ink-muted">Set the title, category and short card description independently from the full job details.</p>
+        <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-primary">01 · Vacancy</p>
+        <h2 className="mt-2 font-heading text-xl text-ink">Title</h2>
         <div className="mt-6 grid gap-5 sm:grid-cols-2">
           <div>
             <label htmlFor="titleEn" className="block text-sm font-medium text-ink">Job title (English) *</label>
@@ -159,29 +157,13 @@ export function CareerForm({
             <label htmlFor="titleBn" className="block text-sm font-medium text-ink">Job title (বাংলা) *</label>
             <input id="titleBn" name="titleBn" required defaultValue={defaults.titleBn} className="mt-2 w-full rounded-lg border border-border px-3.5 py-3 text-sm font-bangla outline-none focus:border-primary focus:ring-2 focus:ring-primary/10" />
           </div>
-          <div>
-            <label htmlFor="categoryEn" className="block text-sm font-medium text-ink">Card category (English)</label>
-            <input id="categoryEn" name="categoryEn" placeholder="e.g. Science & Laboratory" defaultValue={defaults.categoryEn || ""} className="mt-2 w-full rounded-lg border border-border px-3.5 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10" />
-          </div>
-          <div>
-            <label htmlFor="categoryBn" className="block text-sm font-medium text-ink">Card category (বাংলা)</label>
-            <input id="categoryBn" name="categoryBn" placeholder="যেমন: বিজ্ঞান ও গবেষণাগার" defaultValue={defaults.categoryBn || ""} className="mt-2 w-full rounded-lg border border-border px-3.5 py-3 text-sm font-bangla outline-none focus:border-primary focus:ring-2 focus:ring-primary/10" />
-          </div>
-          <div className="sm:col-span-2">
-            <label htmlFor="summaryEn" className="block text-sm font-medium text-ink">Short description for the vacancy card (English) *</label>
-            <textarea id="summaryEn" name="summaryEn" required rows={3} maxLength={500} defaultValue={defaults.summaryEn || ""} placeholder="A concise summary, shown on the card before someone opens the role." className="mt-2 w-full rounded-lg border border-border px-3.5 py-3 text-sm leading-6 outline-none focus:border-primary focus:ring-2 focus:ring-primary/10" />
-          </div>
-          <div className="sm:col-span-2">
-            <label htmlFor="summaryBn" className="block text-sm font-medium text-ink">Short description for the vacancy card (বাংলা) *</label>
-            <textarea id="summaryBn" name="summaryBn" required rows={3} maxLength={500} defaultValue={defaults.summaryBn || ""} placeholder="কার্ডে দেখানোর জন্য সংক্ষিপ্ত বিবরণ লিখুন।" className="mt-2 w-full rounded-lg border border-border px-3.5 py-3 text-sm font-bangla leading-6 outline-none focus:border-primary focus:ring-2 focus:ring-primary/10" />
-          </div>
         </div>
       </section>
 
       <section className="rounded-2xl border border-border bg-white p-5 sm:p-7">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-primary">02 · Vacancy thumbnail</p>
-        <h2 className="mt-2 font-heading text-xl text-ink">Choose the card image</h2>
-        <p className="mt-1 text-sm leading-6 text-ink-muted">Drag a photo here or browse your computer. The image is resized before saving.</p>
+        <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-primary">02 · Post image</p>
+        <h2 className="mt-2 font-heading text-xl text-ink">Choose the image</h2>
+        <p className="mt-1 text-sm leading-6 text-ink-muted">Drag a photo here or browse your computer. The image is resized before saving. It appears on the card and at the top of the popup.</p>
         <input type="hidden" name="imageData" value={imageData} />
         <div
           onDragOver={(event) => { event.preventDefault(); setDragging(true); }}
@@ -191,12 +173,12 @@ export function CareerForm({
           onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); fileRef.current?.click(); } }}
           role="button"
           tabIndex={0}
-          aria-label="Upload a vacancy thumbnail by dragging an image here or selecting a file"
+          aria-label="Upload a post image by dragging an image here or selecting a file"
           className={`mt-5 flex min-h-52 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed transition ${dragging ? "border-primary bg-[#edf8f1]" : "border-[#d8d8ce] bg-[#f8f7f2] hover:border-primary/60"}`}
         >
           {imageData ? (
             <div className="relative w-full">
-              <img src={imageData} alt="Vacancy thumbnail preview" className="h-64 w-full object-cover" />
+              <img src={imageData} alt="Post image preview" className="h-64 w-full object-cover" />
               <span className="absolute bottom-3 left-3 rounded-full bg-black/65 px-3 py-1.5 text-xs text-white">Click or drop to replace image</span>
             </div>
           ) : (
@@ -209,28 +191,37 @@ export function CareerForm({
         </div>
         <input ref={fileRef} type="file" accept="image/*" className="sr-only" onChange={(event) => void chooseImage(event.target.files?.[0])} />
         {imageError ? <p role="alert" className="mt-3 text-sm text-brick">{imageError}</p> : null}
-        {imageData ? <button type="button" onClick={() => { setImageData(""); if (fileRef.current) fileRef.current.value = ""; }} className="mt-3 text-sm font-medium text-brick hover:underline">Remove thumbnail</button> : null}
+        {imageData ? <button type="button" onClick={() => { setImageData(""); if (fileRef.current) fileRef.current.value = ""; }} className="mt-3 text-sm font-medium text-brick hover:underline">Remove image</button> : null}
       </section>
 
       <section className="rounded-2xl border border-border bg-white p-5 sm:p-7">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-primary">03 · Full role details</p>
-        <h2 className="mt-2 font-heading text-xl text-ink">What opens when someone clicks the card</h2>
-        <p className="mt-1 text-sm leading-6 text-ink-muted">Use the formatting toolbar for bold, italics, headings and lists. This content appears in the details overlay.</p>
+        <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-primary">03 · Description</p>
+        <h2 className="mt-2 font-heading text-xl text-ink">Shown on the card and in the popup</h2>
+        <p className="mt-1 text-sm leading-6 text-ink-muted">Use the toolbar for bold, italics, headings and lists.</p>
         <div className="mt-6 space-y-6">
-          <RichTextEditor name="descriptionEn" label="Full description (English) *" value={defaults.descriptionEn} hint="Include responsibilities, qualifications, working arrangements and any other details applicants need." />
-          <RichTextEditor name="descriptionBn" label="Full description (বাংলা) *" value={defaults.descriptionBn} hint="বাংলায় দায়িত্ব, যোগ্যতা ও প্রয়োজনীয় তথ্য লিখুন।" />
+          <RichTextEditor name="descriptionEn" label="Description (English) *" value={defaults.descriptionEn} hint="Responsibilities, qualifications and anything applicants need to know." />
+          <RichTextEditor name="descriptionBn" label="Description (বাংলা) *" value={defaults.descriptionBn} hint="বাংলায় দায়িত্ব, যোগ্যতা ও প্রয়োজনীয় তথ্য লিখুন।" />
         </div>
       </section>
 
       <section className="rounded-2xl border border-border bg-white p-5 sm:p-7">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-primary">04 · Publication</p>
-        <div className="mt-4 grid gap-5 sm:grid-cols-2 sm:items-end">
+        <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-primary">04 · Dates and apply link</p>
+        <div className="mt-6 grid gap-5 sm:grid-cols-2">
           <div>
-            <label htmlFor="deadline" className="block text-sm font-medium text-ink">Application deadline · optional</label>
+            <label htmlFor="publishedAt" className="block text-sm font-medium text-ink">Published date *</label>
+            <input id="publishedAt" name="publishedAt" type="date" required defaultValue={toDateInputValue(defaults.publishedAt) || today} className="mt-2 w-full rounded-lg border border-border px-3.5 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10" />
+          </div>
+          <div>
+            <label htmlFor="deadline" className="block text-sm font-medium text-ink">Deadline · optional</label>
             <input id="deadline" name="deadline" type="date" defaultValue={toDateInputValue(defaults.deadline)} className="mt-2 w-full rounded-lg border border-border px-3.5 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10" />
             <p className="mt-1 text-xs text-ink-muted">Leave blank for “Until further notice”.</p>
           </div>
-          <label className="flex min-h-12 items-center gap-3 rounded-lg border border-border bg-[#f8f7f2] px-4 py-3 text-sm font-medium text-ink">
+          <div className="sm:col-span-2">
+            <label htmlFor="applyUrl" className="block text-sm font-medium text-ink">Apply now link · optional</label>
+            <input id="applyUrl" name="applyUrl" type="url" placeholder="https://" defaultValue={defaults.applyUrl || ""} className="mt-2 w-full rounded-lg border border-border px-3.5 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10" />
+            <p className="mt-1 text-xs text-ink-muted">The “Apply now” button in the popup opens this link in a new tab.</p>
+          </div>
+          <label className="flex min-h-12 items-center gap-3 rounded-lg border border-border bg-[#f8f7f2] px-4 py-3 text-sm font-medium text-ink sm:col-span-2">
             <input type="checkbox" name="isPublished" defaultChecked={defaults.isPublished} className="h-4 w-4 accent-[#176b45]" />
             Publish this vacancy on the public website
           </label>
