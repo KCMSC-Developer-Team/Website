@@ -424,3 +424,39 @@ model TeacherProfile {
   @@index([wing, designation])
   @@index([isPublished, isActive])
 }
+
+enum GalleryItemKind {
+  PHOTO
+  VIDEO
+  BANNER
+}
+
+model Gallery {
+  id          String        @id @default(cuid())
+  titleEn     String
+  titleBn     String
+  summaryEn   String?
+  summaryBn   String?
+  isPublished Boolean       @default(false)
+  sortOrder   Int           @default(0)
+  items       GalleryItem[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([isPublished, sortOrder])
+}
+
+model GalleryItem {
+  id        String          @id @default(cuid())
+  galleryId String
+  kind      GalleryItemKind
+  imageUrl  String?         @db.Text
+  youtubeId String?
+  captionEn String?
+  captionBn String?
+  sortOrder Int             @default(0)
+  createdAt DateTime        @default(now())
+  gallery   Gallery         @relation(fields: [galleryId], references: [id], onDelete: Cascade)
+
+  @@index([galleryId, sortOrder])
+}

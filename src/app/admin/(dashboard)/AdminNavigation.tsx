@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
+  FiImage,
   FiBriefcase,
   FiChevronRight,
   FiGrid,
@@ -48,6 +49,7 @@ const NAV_GROUPS = [
         icon: FiBell,
       },
       { href: "/admin/events", label: "Events & activities", icon: FiCalendar },
+      { href: "/admin/galleries", label: "Galleries & media", icon: FiImage },
       {
         href: "/admin/alumni",
         label: "Alumni messages",

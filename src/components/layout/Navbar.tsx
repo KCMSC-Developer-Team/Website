@@ -227,6 +227,14 @@ export function Navbar({ locale }: { locale: Locale }) {
             "আসন্ন অনুষ্ঠান ও স্কুলের সাম্প্রতিক কার্যক্রমের ঝলক দেখুন।",
           ),
         },
+        {
+          href: "gallery",
+          label: text("Gallery", "গ্যালারি"),
+          description: text(
+            "Photos, videos and banners from school life.",
+            "স্কুলজীবনের ছবি, ভিডিও ও ব্যানার।",
+          ),
+        },
       ],
     },
     {
@@ -473,14 +481,14 @@ export function Navbar({ locale }: { locale: Locale }) {
                 >
                   <Link
                     href={`/${locale}/${group.href}`}
-                    className={`kc-nav-link !rounded-none !px-[10px] 2xl:!px-3 ${activeMenu === group.id || (group.id === "student-life" && currentRoute === "events") ? "is-active" : ""}`}
+                    className={`kc-nav-link !rounded-none !px-[10px] 2xl:!px-3 ${activeMenu === group.id || (group.id === "student-life" && ["events", "gallery"].includes(currentRoute)) ? "is-active" : ""}`}
                     aria-haspopup={hasMegaMenu ? "true" : undefined}
                     aria-expanded={
                       hasMegaMenu ? activeMenu === group.id : undefined
                     }
                     onFocus={() => setActiveMenu(hasMegaMenu ? group.id : null)}
                     aria-current={
-                      group.id === "student-life" && currentRoute === "events"
+                      group.id === "student-life" && ["events", "gallery"].includes(currentRoute)
                         ? "location"
                         : undefined
                     }

@@ -2,11 +2,12 @@
 
 import { useRef, useState } from "react";
 import { SubmitButton } from "@/components/admin/SubmitButton";
-import { DatePickerField } from "@/components/admin/DatePickerField";
 
 type CareerDefaults = {
   titleEn?: string;
   titleBn?: string;
+  descriptionEn?: string;
+  descriptionBn?: string;
   imageData?: string | null;
   publishedAt?: Date | null;
   deadline?: Date | null;
@@ -17,6 +18,79 @@ type CareerDefaults = {
 function toDateInputValue(date?: Date | null) {
   if (!date) return "";
   return new Date(date).toISOString().slice(0, 10);
+}
+
+function RichTextEditor({
+  name,
+  label,
+  value,
+  hint,
+}: {
+  name: string;
+  label: string;
+  value?: string;
+  hint: string;
+}) {
+  const editorRef = useRef<HTMLDivElement>(null);
+  const [html, setHtml] = useState(value || "");
+
+  function format(command: string) {
+    editorRef.current?.focus();
+    document.execCommand(command, false);
+    setHtml(editorRef.current?.innerHTML || "");
+  }
+
+  return (
+    <div>
+      <label className="block text-sm font-semibold text-ink">{label}</label>
+      <div className="mt-2 overflow-hidden rounded-xl border border-border bg-white focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/10">
+        <div className="flex flex-wrap items-center gap-1 border-b border-border bg-[#f8f7f2] p-2">
+          {[
+            { command: "bold", label: "B", title: "Bold", style: "font-bold" },
+            { command: "italic", label: "I", title: "Italic", style: "italic" },
+            { command: "underline", label: "U", title: "Underline", style: "underline" },
+            { command: "insertUnorderedList", label: "• List", title: "Bullet list", style: "" },
+            { command: "insertOrderedList", label: "1. List", title: "Numbered list", style: "" },
+            { command: "formatBlock", value: "h3", label: "H", title: "Heading", style: "font-semibold" },
+            { command: "formatBlock", value: "blockquote", label: "❝", title: "Quote", style: "" },
+          ].map((tool) => (
+            <button
+              key={tool.title}
+              type="button"
+              title={tool.title}
+              aria-label={tool.title}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => {
+                if (tool.command === "formatBlock") {
+                  editorRef.current?.focus();
+                  document.execCommand(tool.command, false, tool.value);
+                  setHtml(editorRef.current?.innerHTML || "");
+                } else format(tool.command);
+              }}
+              className={`min-h-9 min-w-9 rounded-md border border-transparent px-3 text-sm text-ink hover:border-border hover:bg-white ${tool.style}`}
+            >
+              {tool.label}
+            </button>
+          ))}
+          <span className="ml-auto px-2 text-[12px] text-ink-muted">Rich text</span>
+        </div>
+        <div
+          ref={editorRef}
+          contentEditable
+          suppressContentEditableWarning
+          role="textbox"
+          aria-multiline="true"
+          aria-label={label}
+          onInput={(event) => setHtml(event.currentTarget.innerHTML)}
+          onBlur={(event) => setHtml(event.currentTarget.innerHTML)}
+          dangerouslySetInnerHTML={{ __html: value || "" }}
+          className="min-h-44 whitespace-normal px-4 py-3 text-sm leading-7 text-ink outline-none [&_blockquote]:my-3 [&_blockquote]:border-l-2 [&_blockquote]:border-primary [&_blockquote]:pl-4 [&_h3]:mb-2 [&_h3]:mt-3 [&_h3]:font-semibold [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-2 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-6"
+        />
+      </div>
+      <input type="hidden" name={name} value={html} />
+      <p className="mt-1.5 text-xs leading-5 text-ink-muted">{hint}</p>
+    </div>
+  );
 }
 
 async function prepareImage(file: File): Promise<string> {
@@ -121,27 +195,26 @@ export function CareerForm({
       </section>
 
       <section className="rounded-2xl border border-border bg-white p-5 sm:p-7">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-primary">03 · Dates and apply link</p>
+        <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-primary">03 · Description</p>
+        <h2 className="mt-2 font-heading text-xl text-ink">Shown on the card and in the popup</h2>
+        <p className="mt-1 text-sm leading-6 text-ink-muted">Use the toolbar for bold, italics, headings and lists.</p>
+        <div className="mt-6 space-y-6">
+          <RichTextEditor name="descriptionEn" label="Description (English) *" value={defaults.descriptionEn} hint="Responsibilities, qualifications and anything applicants need to know." />
+          <RichTextEditor name="descriptionBn" label="Description (বাংলা) *" value={defaults.descriptionBn} hint="বাংলায় দায়িত্ব, যোগ্যতা ও প্রয়োজনীয় তথ্য লিখুন।" />
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-border bg-white p-5 sm:p-7">
+        <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-primary">04 · Dates and apply link</p>
         <div className="mt-6 grid gap-5 sm:grid-cols-2">
           <div>
             <label htmlFor="publishedAt" className="block text-sm font-medium text-ink">Published date *</label>
-            <DatePickerField
-              id="publishedAt"
-              name="publishedAt"
-              required
-              defaultValue={toDateInputValue(defaults.publishedAt) || today}
-              placeholder="Choose the publish date"
-            />
+            <input id="publishedAt" name="publishedAt" type="date" required defaultValue={toDateInputValue(defaults.publishedAt) || today} className="mt-2 w-full rounded-lg border border-border px-3.5 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10" />
           </div>
           <div>
             <label htmlFor="deadline" className="block text-sm font-medium text-ink">Deadline · optional</label>
-            <DatePickerField
-              id="deadline"
-              name="deadline"
-              defaultValue={toDateInputValue(defaults.deadline)}
-              placeholder="Choose the deadline"
-            />
-            <p className="mt-1 text-xs text-ink-muted">Leave blank for “Until further notice”. Once the deadline passes, the post moves to Closed applications.</p>
+            <input id="deadline" name="deadline" type="date" defaultValue={toDateInputValue(defaults.deadline)} className="mt-2 w-full rounded-lg border border-border px-3.5 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/10" />
+            <p className="mt-1 text-xs text-ink-muted">Leave blank for “Until further notice”.</p>
           </div>
           <div className="sm:col-span-2">
             <label htmlFor="applyUrl" className="block text-sm font-medium text-ink">Apply now link · optional</label>
