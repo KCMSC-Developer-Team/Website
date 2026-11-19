@@ -18,6 +18,7 @@ import {
   FiBookOpen,
   FiUserCheck,
   FiCalendar,
+  FiMaximize2,
 } from "react-icons/fi";
 import { SignOutButton } from "./SignOutButton";
 
@@ -49,6 +50,7 @@ const NAV_GROUPS = [
         icon: FiBell,
       },
       { href: "/admin/events", label: "Events & activities", icon: FiCalendar },
+      { href: "/admin/site-popup", label: "Site pop-up", icon: FiMaximize2 },
       { href: "/admin/galleries", label: "Galleries & media", icon: FiImage },
       {
         href: "/admin/alumni",

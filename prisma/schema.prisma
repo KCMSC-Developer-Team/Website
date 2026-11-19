@@ -460,3 +460,14 @@ model GalleryItem {
 
   @@index([galleryId, sortOrder])
 }
+
+// Single-row settings for the public site pop-up (poster + call-to-action).
+model SitePopup {
+  id         String   @id @default("site-popup")
+  isActive   Boolean  @default(false)
+  imageUrl   String?
+  ctaLabelEn String?
+  ctaLabelBn String?
+  ctaUrl     String?
+  updatedAt  DateTime @updatedAt
+}
