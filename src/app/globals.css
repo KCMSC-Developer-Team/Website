@@ -1024,6 +1024,57 @@ body {
 .kc-home-hero-arrows button:hover {
   background: rgba(255, 255, 255, 0.17);
 }
+.kc-home-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+.kc-home-hero-btn {
+  display: inline-flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 28px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s ease;
+}
+.kc-home-hero-btn:hover {
+  transform: translateY(-1px);
+}
+.kc-home-hero-btn-primary {
+  background: #fffdf8;
+  color: #124c36;
+}
+.kc-home-hero-btn-primary:hover {
+  background: #d8f0e3;
+}
+.kc-home-hero-btn-ghost {
+  border-color: rgba(255, 253, 248, 0.55);
+  background: rgba(0, 0, 0, 0.12);
+  color: #fffdf8;
+}
+.kc-home-hero-btn-ghost:hover {
+  border-color: #fffdf8;
+  background: rgba(255, 255, 255, 0.16);
+}
+@media (max-width: 480px) {
+  .kc-home-hero-actions {
+    margin-top: 22px;
+  }
+  .kc-home-hero-btn {
+    flex: 1 1 100%;
+  }
+}
 @keyframes kc-home-copy-in {
   from {
     opacity: 0;

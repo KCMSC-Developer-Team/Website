@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 type Slide = { image: string; kicker: string; title: string; body: string };
@@ -45,6 +46,14 @@ export function HeroSlideshow({ locale = "en" }: { locale?: string }) {
             <p className="kc-home-hero-kicker"><span>{copy.kicker}</span><i /></p>
             <h1>{copy.title}</h1>
             <p className="kc-home-hero-description">{copy.body}</p>
+          </div>
+          <div className="kc-home-hero-actions">
+            <Link href={`/${locale}/admissions`} className="kc-home-hero-btn kc-home-hero-btn-primary">
+              {locale === "bn" ? "ভর্তি তথ্য" : "Admission information"}
+            </Link>
+            <Link href={`/${locale}/contact`} className="kc-home-hero-btn kc-home-hero-btn-ghost">
+              {locale === "bn" ? "যোগাযোগ করুন" : "Contact us"}
+            </Link>
           </div>
           <div className="kc-home-hero-controls">
             <div className="kc-home-hero-dots" aria-label="Choose slide">

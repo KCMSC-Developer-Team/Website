@@ -10,6 +10,7 @@ import { CountUp } from "@/components/motion/CountUp";
 import { Bar, Ring } from "@/components/motion/Charts";
 import { NoticeNewsSection } from "./NoticeNewsSection";
 import type { Notice } from "@prisma/client";
+import { FaUserGraduate, FaLayerGroup, FaLanguage, FaClock } from "react-icons/fa6";
 
 const copy = {
   en: {
@@ -157,10 +158,10 @@ export function LandingExperience({
   // Glance cards: white by default; a grey dot in each card grows and fills the
   // whole card with the main green on hover (the card itself does not move).
   const stats = [
-    { label: t.students, value: t.studentsValue },
-    { label: t.range, value: t.rangeValue },
-    { label: t.versions, value: t.versionsValue },
-    { label: t.hours, value: t.hoursValue },
+    { label: t.students, value: t.studentsValue, icon: <FaUserGraduate /> },
+    { label: t.range, value: t.rangeValue, icon: <FaLayerGroup /> },
+    { label: t.versions, value: t.versionsValue, icon: <FaLanguage /> },
+    { label: t.hours, value: t.hoursValue, icon: <FaClock /> },
   ];
 
   const leaders = [
@@ -226,30 +227,30 @@ export function LandingExperience({
         <div className="mx-auto grid max-w-[1180px] grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {stats.map((s, index) => (
             <Reveal key={s.label} delay={index * 110} className="h-full">
-              <div className="group relative isolate flex h-full min-h-[150px] cursor-default select-none flex-col justify-between overflow-hidden rounded-2xl border border-[#e4e2da] bg-white px-5 py-5 shadow-[var(--kc-shadow-lift)] sm:px-6">
+              <div className="group relative isolate flex h-full min-h-[176px] cursor-default select-none flex-col overflow-hidden rounded-2xl border border-[#e4e2da] bg-white p-5 shadow-[var(--kc-shadow-lift)] sm:p-6">
                 {/* Green wave that expands from the bottom centre and fills the card on hover */}
                 <span
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 -z-10 bg-[#176b45] [clip-path:ellipse(0%_0%_at_50%_100%)] transition-[clip-path] duration-[900ms] ease-out group-hover:[clip-path:ellipse(150%_150%_at_50%_100%)]"
                 />
 
-                <div className="flex items-start justify-between">
+                <div className="flex items-center justify-between">
+                  <span
+                    aria-hidden="true"
+                    className="grid h-11 w-11 place-items-center rounded-xl bg-[#e6f3ec] text-lg text-[#176b45] transition-colors duration-700 group-hover:bg-white/15 group-hover:text-white"
+                  >
+                    {s.icon}
+                  </span>
                   <span className="font-heading text-sm tabular-nums text-[#8a948e] transition-colors duration-700 group-hover:text-white/70">
                     {`0${index + 1}`}
                   </span>
-                  <span
-                    aria-hidden="true"
-                    className="grid h-7 w-7 place-items-center rounded-full bg-[#e6eae7] transition-colors duration-700 group-hover:bg-white"
-                  >
-                    <span className="h-2 w-2 rounded-full bg-[#176b45]" />
-                  </span>
                 </div>
 
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[.2em] text-[#1f8a5b] transition-colors duration-700 group-hover:text-white/85 sm:text-xs">
+                <div className="mt-auto pt-6">
+                  <p className="text-[11px] font-semibold uppercase tracking-[.18em] text-[#1f8a5b] transition-colors duration-700 group-hover:text-white/85 sm:text-xs">
                     {s.label}
                   </p>
-                  <p className="mt-2 break-words font-heading text-[clamp(1.5rem,2.3vw,2.1rem)] leading-tight tracking-[-.01em] text-[#124c36] transition-colors duration-700 group-hover:text-white">
+                  <p className="mt-2 min-h-[2.4em] break-words font-heading text-[1.3rem] leading-[1.2] tracking-[-.01em] text-[#124c36] transition-colors duration-700 group-hover:text-white sm:text-[1.5rem]">
                     {index === 0 ? <CountUp text={s.value} duration={1800} /> : s.value}
                   </p>
                 </div>

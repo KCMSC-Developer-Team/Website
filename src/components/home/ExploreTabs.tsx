@@ -49,7 +49,7 @@ export function ExploreTabs({ items, kicker }: { items: ExploreItem[]; kicker: s
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block font-heading text-2xl leading-tight text-[#124c36]">{it.title}</span>
-                <span className="mt-1 block truncate text-sm text-[#69716b]">{it.body}</span>
+                <span className="mt-1 line-clamp-2 block text-sm leading-6 text-[#69716b]">{it.body}</span>
               </span>
               <span
                 aria-hidden="true"
