@@ -69,8 +69,10 @@ export function SitePopup({ locale }: { locale: "en" | "bn" }) {
     setOpen(false);
   }
 
-  const ctaClass =
-    "inline-flex w-full items-center justify-center rounded-full bg-[#176b45] px-6 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-[#125a39] sm:w-auto";
+  const primaryButton =
+    "inline-flex items-center justify-center rounded-full bg-[#176b45] px-6 py-2.5 text-sm font-medium text-white shadow-card transition duration-300 hover:-translate-y-0.5 hover:bg-[#124c36] hover:shadow-lift";
+  const secondaryButton =
+    "inline-flex items-center justify-center rounded-full border border-[#d9d8cf] bg-white px-5 py-2.5 text-sm font-medium text-[#124c36] transition duration-300 hover:border-[#176b45] hover:bg-[#e3f2e9]";
 
   return (
     <div
@@ -82,29 +84,55 @@ export function SitePopup({ locale }: { locale: "en" | "bn" }) {
       <div
         aria-hidden="true"
         onClick={close}
-        className="absolute inset-0 bg-[#0f2f22]/70 backdrop-blur-[2px]"
+        className="absolute inset-0 bg-[#0d3b2a]/60 backdrop-blur-[3px]"
       />
 
-      <div className="relative flex max-h-[92vh] w-full max-w-[560px] flex-col overflow-hidden rounded-2xl bg-white shadow-[0_24px_60px_rgba(0,0,0,0.35)]">
-        <button
-          type="button"
-          onClick={close}
-          aria-label={isBn ? "বন্ধ করুন" : "Close"}
-          className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-[#17332a] shadow transition hover:bg-white"
-        >
-          <FiX className="h-4 w-4" aria-hidden="true" />
-        </button>
+      <div className="relative flex max-h-[92vh] w-full max-w-[540px] flex-col overflow-hidden rounded-2xl border border-[#d9d8cf] bg-[#fffdf8] shadow-[0_24px_60px_rgba(13,59,42,0.35)]">
+        {/* Brand header: matches the site's green top bar and logo. */}
+        <div className="flex shrink-0 items-center justify-between bg-[#176b45] px-5 py-3 text-white">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#fffdf8]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/kcmsc/kcmsc-logo.png" alt="" className="h-full w-full object-contain" />
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate font-heading text-[15px] leading-tight">
+                {isBn ? "কে সি মডেল স্কুল ও কলেজ" : "K C Model School & College"}
+              </span>
+              <span className="mt-0.5 block text-[11px] font-medium uppercase tracking-[0.18em] text-[#c9e6d6]">
+                {isBn ? "ঘোষণা" : "Announcement"}
+              </span>
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={close}
+            aria-label={isBn ? "বন্ধ করুন" : "Close"}
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-white/85 transition hover:bg-white/15 hover:text-white"
+          >
+            <FiX className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
 
-        <div className="flex shrink-0 items-center justify-center bg-[#f4f5f1]">
+        {/* Poster on a blurred copy of itself, so the side gaps blend into the image. */}
+        <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[#0d3b2a] p-5">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={popup.imageUrl}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-2xl"
+          />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={popup.imageUrl}
             alt={isBn ? "কেএসএমসি ঘোষণা" : "KCMSC announcement"}
-            className="max-h-[70vh] w-full object-contain"
+            className="relative max-h-[60vh] w-auto max-w-full rounded-xl object-contain shadow-[0_18px_40px_rgba(0,0,0,0.35)] ring-1 ring-white/15"
           />
         </div>
 
-        <div className="flex flex-col items-stretch gap-3 p-5 sm:flex-row sm:items-center sm:justify-end sm:p-6">
+        {/* Footer actions, styled like the site's buttons. */}
+        <div className="flex shrink-0 flex-col items-stretch gap-3 border-t border-[#d9d8cf] bg-[#f7f5ef] px-5 py-4 sm:flex-row sm:items-center sm:justify-end sm:px-6">
           {href && label ? (
             isExternalHref(href) ? (
               <a
@@ -112,22 +140,18 @@ export function SitePopup({ locale }: { locale: "en" | "bn" }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={close}
-                className={ctaClass}
+                className={primaryButton}
               >
                 {label}
               </a>
             ) : (
-              <Link href={href} onClick={close} className={ctaClass}>
+              <Link href={href} onClick={close} className={primaryButton}>
                 {label}
               </Link>
             )
           ) : null}
 
-          <button
-            type="button"
-            onClick={close}
-            className="rounded-full px-5 py-2.5 text-sm font-medium text-[#4b5b55] transition hover:bg-[#f4f5f1] hover:text-[#17332a]"
-          >
+          <button type="button" onClick={close} className={secondaryButton}>
             {isBn ? "বন্ধ করুন" : "Close"}
           </button>
         </div>
