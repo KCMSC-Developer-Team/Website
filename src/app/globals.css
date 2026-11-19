@@ -2285,3 +2285,52 @@ html {
     transition: none;
   }
 }
+
+/* Homepage news marquee: mirrors the faculty band, scrolling left to right. */
+.kc-news-band {
+  color: #fff;
+  background:
+    radial-gradient(
+      800px 420px at 90% 0%,
+      rgba(39, 168, 114, 0.35),
+      transparent 60%
+    ),
+    radial-gradient(
+      600px 380px at 0% 100%,
+      rgba(201, 168, 63, 0.2),
+      transparent 60%
+    ),
+    linear-gradient(160deg, #0d3b2a 0%, #124c36 55%, #0b3328 100%);
+}
+.kc-news-marquee {
+  position: relative;
+  overflow: hidden;
+  padding: 0.5rem 0 1rem;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+.kc-news-track {
+  display: flex;
+  width: max-content;
+  align-items: stretch;
+  gap: 1.25rem;
+  padding-right: 1.25rem;
+  animation: kc-news-scroll-right var(--kc-news-duration, 40s) linear infinite;
+  will-change: transform;
+}
+.kc-news-marquee:hover .kc-news-track,
+.kc-news-marquee:focus-within .kc-news-track {
+  animation-play-state: paused;
+}
+@keyframes kc-news-scroll-right {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kc-news-track { animation: none; }
+  .kc-news-marquee {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}

@@ -319,7 +319,7 @@ export function LandingExperience({
       <NoticeNewsSection locale={locale} notices={notices} />
 
       {/* ───────── Leadership ───────── */}
-      <section className="relative overflow-hidden bg-[#fffdf8] py-20 lg:py-28">
+      <section className="relative overflow-hidden bg-[#fffdf8] py-16 lg:py-20">
         <div className="pointer-events-none absolute -right-24 -top-28 h-96 w-96 rounded-full bg-[#d5efe2] blur-3xl kc-orb" />
         <div className="pointer-events-none absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-[#f6e9bf] blur-3xl kc-orb" />
         <div className="relative mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-10">

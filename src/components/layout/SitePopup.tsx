@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { FiX } from "react-icons/fi";
+import { FiArrowUpRight, FiX } from "react-icons/fi";
 import { resolveCtaHref, isExternalHref } from "@/lib/site-popup";
 
 export type SitePopupData = {
@@ -12,9 +12,7 @@ export type SitePopupData = {
   ctaUrl: string | null;
 };
 
-// Module scope: reset only when the page is fully loaded (a refresh or a fresh
-// entry into the site). Moving between pages inside the site keeps the module
-// loaded, so the pop-up does not reappear on every page.
+// Show once per full page load, not on every client-side navigation.
 let sitePopupShownThisLoad = false;
 
 export function SitePopup({ locale }: { locale: "en" | "bn" }) {
@@ -42,7 +40,6 @@ export function SitePopup({ locale }: { locale: "en" | "bn" }) {
 
   useEffect(() => {
     if (!open) return;
-
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
@@ -69,70 +66,45 @@ export function SitePopup({ locale }: { locale: "en" | "bn" }) {
     setOpen(false);
   }
 
-  const primaryButton =
-    "inline-flex items-center justify-center rounded-full bg-[#176b45] px-6 py-2.5 text-sm font-medium text-white shadow-card transition duration-300 hover:-translate-y-0.5 hover:bg-[#124c36] hover:shadow-lift";
-  const secondaryButton =
-    "inline-flex items-center justify-center rounded-full border border-[#d9d8cf] bg-white px-5 py-2.5 text-sm font-medium text-[#124c36] transition duration-300 hover:border-[#176b45] hover:bg-[#e3f2e9]";
+  const ctaClass =
+    "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#176b45] px-7 py-3 text-sm font-semibold text-white shadow-[0_5px_18px_rgba(23,107,69,0.2)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#105638] hover:shadow-[0_8px_24px_rgba(23,107,69,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176b45] focus-visible:ring-offset-2 sm:w-auto";
 
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label={isBn ? "বিশেষ ঘোষণা" : "Announcement"}
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#061c14]/75 p-0 backdrop-blur-sm"
     >
-      <div
-        aria-hidden="true"
+      <button
+        type="button"
+        aria-label={isBn ? "বন্ধ করুন" : "Close announcement"}
         onClick={close}
-        className="absolute inset-0 bg-[#0d3b2a]/60 backdrop-blur-[3px]"
+        className="absolute inset-0 h-full w-full cursor-default"
       />
 
-      <div className="relative flex max-h-[92vh] w-full max-w-[540px] flex-col overflow-hidden rounded-2xl border border-[#d9d8cf] bg-[#fffdf8] shadow-[0_24px_60px_rgba(13,59,42,0.35)]">
-        {/* Brand header: matches the site's green top bar and logo. */}
-        <div className="flex shrink-0 items-center justify-between bg-[#176b45] px-5 py-3 text-white">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#fffdf8]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/kcmsc/kcmsc-logo.png" alt="" className="h-full w-full object-contain" />
-            </span>
-            <span className="min-w-0">
-              <span className="block truncate font-heading text-[15px] leading-tight">
-                {isBn ? "কে সি মডেল স্কুল ও কলেজ" : "K C Model School & College"}
-              </span>
-              <span className="mt-0.5 block text-[11px] font-medium uppercase tracking-[0.18em] text-[#c9e6d6]">
-                {isBn ? "ঘোষণা" : "Announcement"}
-              </span>
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={close}
-            aria-label={isBn ? "বন্ধ করুন" : "Close"}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-white/85 transition hover:bg-white/15 hover:text-white"
-          >
-            <FiX className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
+      <section className="relative z-[1] flex h-full max-h-[100dvh] w-full max-w-[1180px] flex-col justify-center animate-in fade-in zoom-in-[0.99] duration-200 sm:h-auto sm:max-h-[94dvh]">
+        <button
+          type="button"
+          onClick={close}
+          aria-label={isBn ? "বন্ধ করুন" : "Close"}
+          className="absolute right-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-black/45 text-white backdrop-blur-md transition hover:bg-black/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:right-4 sm:top-4"
+        >
+          <FiX className="h-5 w-5" aria-hidden="true" />
+        </button>
 
-        {/* Poster on a blurred copy of itself, so the side gaps blend into the image. */}
-        <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[#0d3b2a] p-5">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={popup.imageUrl}
-            alt=""
-            aria-hidden="true"
-            className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-2xl"
-          />
+        {/* The announcement artwork is the entire visual. No card, frame, header or image mat. */}
+        <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={popup.imageUrl}
             alt={isBn ? "কেএসএমসি ঘোষণা" : "KCMSC announcement"}
-            className="relative max-h-[60vh] w-auto max-w-full rounded-xl object-contain shadow-[0_18px_40px_rgba(0,0,0,0.35)] ring-1 ring-white/15"
+            className="block max-h-[calc(100dvh-104px)] w-full object-contain sm:max-h-[calc(94dvh-88px)]"
           />
         </div>
 
-        {/* Footer actions, styled like the site's buttons. */}
-        <div className="flex shrink-0 flex-col items-stretch gap-3 border-t border-[#d9d8cf] bg-[#f7f5ef] px-5 py-4 sm:flex-row sm:items-center sm:justify-end sm:px-6">
+        {/* A single, clean bottom action bar. */}
+        <footer className="flex shrink-0 items-center justify-center bg-[#fffefa] px-4 py-3.5 sm:px-6 sm:py-4">
           {href && label ? (
             isExternalHref(href) ? (
               <a
@@ -140,22 +112,24 @@ export function SitePopup({ locale }: { locale: "en" | "bn" }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={close}
-                className={primaryButton}
+                className={ctaClass}
               >
                 {label}
+                <FiArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </a>
             ) : (
-              <Link href={href} onClick={close} className={primaryButton}>
+              <Link href={href} onClick={close} className={ctaClass}>
                 {label}
+                <FiArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             )
-          ) : null}
-
-          <button type="button" onClick={close} className={secondaryButton}>
-            {isBn ? "বন্ধ করুন" : "Close"}
-          </button>
-        </div>
-      </div>
+          ) : (
+            <button type="button" onClick={close} className={ctaClass}>
+              {isBn ? "বন্ধ করুন" : "Close"}
+            </button>
+          )}
+        </footer>
+      </section>
     </div>
   );
 }
