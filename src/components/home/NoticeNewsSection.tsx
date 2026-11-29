@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { CSSProperties } from "react";
 import type { Locale } from "@/i18n/config";
 import { formatNoticeDate } from "@/lib/notice-format";
+import { getPublicUploadUrl } from "@/lib/notice-image-url";
 
 type NewsItem = {
   id: string;
@@ -15,43 +15,30 @@ type NewsItem = {
   publishedAt: Date | null;
 };
 
-const MIN_LOOP_CARDS = 8;
-
 export function NoticeNewsSection({
   locale,
   notices,
+  unavailable = false,
 }: {
   locale: Locale;
   notices: NewsItem[];
+  unavailable?: boolean;
 }) {
   const isBn = locale === "bn";
   const visibleNotices = notices.filter((notice) => notice.imageUrls[0]);
 
-  const loop: NewsItem[] = [];
-  while (
-    visibleNotices.length > 0 &&
-    loop.length < Math.max(MIN_LOOP_CARDS, visibleNotices.length)
-  ) {
-    loop.push(...visibleNotices);
-  }
-
-  const duration = `${Math.max(32, loop.length * 4)}s`;
-  const trackStyle = { "--kc-news-duration": duration } as CSSProperties;
-
   return (
-    <section className="kc-news-band relative overflow-hidden py-16 sm:py-20 lg:py-24">
-      <div className="relative mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-10">
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+    <section className="bg-[#f7f7f1] pt-8 pb-14 sm:pt-10 sm:pb-16 lg:pt-10 lg:pb-20">
+      <div className="mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-10">
+        <div className="flex flex-col justify-between gap-6 border-b border-[#d8e0d8] pb-7 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
-            <p className="text-[12px] font-medium uppercase tracking-[.18em] text-[#6fe0a9]">
+            <p className="text-xs font-bold uppercase tracking-[.18em] text-[#176b45]">
               {isBn ? "নোটিশ ও সর্বশেষ সংবাদ" : "NOTICES & LATEST NEWS"}
             </p>
-            <h2 className="mt-3 font-heading text-[clamp(2.15rem,4.4vw,4.25rem)] leading-[.99] tracking-[-.035em] text-white">
-              {isBn
-                ? "ক্যাম্পাসের সর্বশেষ খবর।"
-                : "The latest from our campus."}
+            <h2 className="mt-3 font-heading text-[clamp(2rem,4vw,3.5rem)] leading-[1.05] tracking-[-.035em] text-[#173c2e]">
+              {isBn ? "ক্যাম্পাসের সর্বশেষ খবর" : "The latest from our campus"}
             </h2>
-            <p className="mt-5 max-w-xl text-[15px] leading-7 text-white/70">
+            <p className="mt-3 max-w-xl text-sm leading-6 text-[#5d6c63] sm:text-base">
               {isBn
                 ? "গুরুত্বপূর্ণ নোটিশ, ঘোষণা ও প্রতিষ্ঠানের সাম্প্রতিক খবর এক জায়গায়।"
                 : "Important notices, announcements and recent updates from K C Model School & College."}
@@ -60,54 +47,36 @@ export function NoticeNewsSection({
 
           <Link
             href={`/${locale}/notices`}
-            className="kc-faculty-link shrink-0"
+            className="inline-flex w-fit shrink-0 items-center gap-3 rounded-lg border border-[#176b45]/30 px-5 py-3 text-sm font-semibold text-[#176b45] transition hover:border-[#176b45] hover:bg-[#e8f0e9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176b45]"
           >
             {isBn ? "সব নোটিশ ও সংবাদ" : "Explore all updates"}
             <span aria-hidden="true">↗</span>
           </Link>
         </div>
-      </div>
 
-      {visibleNotices.length > 0 ? (
-        <div
-          className="kc-news-marquee relative mt-12"
-          role="region"
-          aria-label={isBn ? "সর্বশেষ সংবাদ" : "Latest campus news"}
-        >
-          <div className="kc-news-track" style={trackStyle}>
-            {loop.map((notice, index) => (
-              <NewsCard
-                key={`a-${notice.id}-${index}`}
-                notice={notice}
-                locale={locale}
-                index={index}
-              />
+        {visibleNotices.length > 0 ? (
+          <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {visibleNotices.map((notice, index) => (
+              <li key={notice.id}>
+                <NewsCard notice={notice} locale={locale} isLatest={index === 0} />
+              </li>
             ))}
-            {loop.map((notice, index) => (
-              <div
-                key={`b-${notice.id}-${index}`}
-                aria-hidden="true"
-                className="pointer-events-none"
-              >
-                <NewsCard
-                  notice={notice}
-                  locale={locale}
-                  index={index}
-                  duplicate
-                />
-              </div>
-            ))}
+          </ul>
+        ) : (
+          <div
+            role="status"
+            className="mt-8 rounded-xl border border-dashed border-[#cbd8ce] bg-white/70 px-6 py-10 text-center text-sm leading-6 text-[#647168]"
+          >
+            {unavailable
+              ? isBn
+                ? "সর্বশেষ নোটিশ ও সংবাদ এখন লোড করা যাচ্ছে না। অনুগ্রহ করে পরে আবার চেষ্টা করুন।"
+                : "Latest notices and updates are temporarily unavailable. Please try again later."
+              : isBn
+                ? "নতুন নোটিশ ও সংবাদ শিগগিরই প্রকাশিত হবে।"
+                : "New notices and updates will appear here soon."}
           </div>
-        </div>
-      ) : (
-        <div className="mx-auto mt-12 max-w-[1180px] px-5 sm:px-8 lg:px-10">
-          <div className="rounded-2xl border border-white/15 bg-white/10 px-6 py-10 text-center text-sm text-white/70">
-            {isBn
-              ? "নতুন নোটিশ ও সংবাদ শিগগিরই প্রকাশিত হবে।"
-              : "New notices and updates will appear here soon."}
-          </div>
-        </div>
-      )}
+        )}
+      </div>
     </section>
   );
 }
@@ -115,13 +84,11 @@ export function NoticeNewsSection({
 function NewsCard({
   notice,
   locale,
-  index,
-  duplicate = false,
+  isLatest,
 }: {
   notice: NewsItem;
   locale: Locale;
-  index: number;
-  duplicate?: boolean;
+  isLatest: boolean;
 }) {
   const isBn = locale === "bn";
   const title = isBn ? notice.titleBn : notice.titleEn;
@@ -129,67 +96,41 @@ function NewsCard({
   const date = formatNoticeDate(notice.noticeAt, locale);
   const image = notice.imageUrls[0];
 
-  const content = (
-    <>
-      <div className="relative aspect-[16/9] overflow-hidden bg-[#e3eee7]">
-        {image ? (
-          <Image
-            src={image}
-            alt={duplicate ? "" : title}
-            fill
-            sizes="(min-width: 640px) 340px, 82vw"
-            className="object-cover transition duration-700 ease-out group-hover:scale-[1.055]"
-          />
-        ) : null}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#082d20]/65 via-transparent to-transparent"
+  if (!image) return null;
+
+  return (
+    <Link
+      href={`/${locale}/notices/${notice.id}`}
+      className="group flex h-full flex-col overflow-hidden rounded-xl border border-[#dce4dc] bg-white shadow-[0_8px_24px_-16px_rgba(18,76,54,.22)] transition duration-300 hover:-translate-y-1 hover:border-[#9bb9a5] hover:shadow-[0_18px_36px_-18px_rgba(18,76,54,.28)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176b45]"
+    >
+      <div className="relative aspect-[16/9] overflow-hidden bg-[#e6ece6]">
+        <Image
+          src={getPublicUploadUrl(image)}
+          alt={title}
+          fill
+          unoptimized
+          sizes="(min-width: 1024px) 360px, (min-width: 640px) 45vw, 100vw"
+          className="object-cover transition duration-500 group-hover:scale-[1.035]"
         />
-        <span className="absolute left-4 top-4 rounded-full border border-white/50 bg-white/90 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[.14em] text-[#176b45] shadow-sm backdrop-blur-sm">
-          {isBn
-            ? "ক্যাম্পাস আপডেট"
-            : index === 0
-              ? "Latest update"
-              : "Campus update"}
-        </span>
-        {date ? (
-          <span className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-lg bg-[#123d2d]/90 px-3 py-2 text-[10px] font-semibold tracking-wide text-white backdrop-blur-sm">
-            <span
-              aria-hidden="true"
-              className="h-1.5 w-1.5 rounded-full bg-[#f0c96b]"
-            />
-            {date}
-          </span>
-        ) : null}
       </div>
-      <div className="flex min-h-[190px] flex-1 flex-col gap-2 p-5">
-        <h3 className="line-clamp-2 font-heading text-xl leading-snug text-[#124c36] transition-colors duration-300 group-hover:text-[#1f8a5b]">
+      <div className="flex flex-1 flex-col p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-[11px] font-bold uppercase tracking-[.13em] text-[#176b45]">
+            {isBn ? "ক্যাম্পাস আপডেট" : isLatest ? "Latest update" : "Campus update"}
+          </span>
+          {date ? <time className="text-xs text-[#69766d]">{date}</time> : null}
+        </div>
+        <h3 className="mt-3 line-clamp-2 font-heading text-xl leading-snug text-[#173c2e] transition-colors group-hover:text-[#176b45]">
           {title}
         </h3>
-        <p className="line-clamp-3 text-[13px] leading-6 text-[#69716b]">
-          {body}
-        </p>
-        <span className="mt-auto inline-flex items-center gap-2 pt-3 text-xs font-semibold text-[#1f8a5b]">
+        <p className="mt-2 line-clamp-3 text-sm leading-6 text-[#647168]">{body}</p>
+        <span className="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-semibold text-[#176b45]">
           {isBn ? "বিস্তারিত পড়ুন" : "Read the update"}
-          <span
-            aria-hidden="true"
-            className="transition-transform duration-300 group-hover:translate-x-1"
-          >
+          <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">
             →
           </span>
         </span>
       </div>
-    </>
-  );
-
-  const cardClass =
-    "group flex w-[290px] shrink-0 flex-col overflow-hidden rounded-2xl border border-[#d3e3d8] bg-white shadow-[var(--kc-shadow-card)] transition-[transform,box-shadow,border-color] duration-500 ease-out hover:-translate-y-1 hover:border-[#1f8a5b] hover:shadow-[var(--kc-shadow-lift)] sm:w-[340px]";
-
-  return duplicate ? (
-    <div className={cardClass}>{content}</div>
-  ) : (
-    <Link href={`/${locale}/notices/${notice.id}`} className={cardClass}>
-      {content}
     </Link>
   );
 }

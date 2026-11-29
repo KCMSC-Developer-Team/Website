@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { getPublicUploadUrl } from "@/lib/notice-image-url";
 import { SITE_POPUP_ID } from "@/lib/site-popup";
 
 export const runtime = "nodejs";
@@ -16,7 +17,7 @@ export async function GET() {
     return NextResponse.json(
       {
         popup: {
-          imageUrl: popup.imageUrl,
+          imageUrl: getPublicUploadUrl(popup.imageUrl),
           ctaLabelEn: popup.ctaLabelEn,
           ctaLabelBn: popup.ctaLabelBn,
           ctaUrl: popup.ctaUrl,

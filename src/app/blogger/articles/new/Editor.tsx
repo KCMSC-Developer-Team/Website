@@ -219,8 +219,8 @@ export default function Editor() {
       <style jsx global>{`
         .tiptap-editor:focus { outline: none; }
         .tiptap-editor p { margin: 0.75rem 0; }
-        .tiptap-editor h2 { margin: 2rem 0 0.75rem; font-family: Georgia, serif; font-size: 1.75rem; line-height: 1.3; font-weight: 700; }
-        .tiptap-editor h3 { margin: 1.5rem 0 0.5rem; font-family: Georgia, serif; font-size: 1.35rem; line-height: 1.4; font-weight: 700; }
+        .tiptap-editor h2 { margin: 2rem 0 0.75rem; font-family: var(--font-heading), var(--font-bangla-heading), 'Noto Serif Bengali', sans-serif; font-size: 1.75rem; line-height: 1.3; font-weight: 700; }
+        .tiptap-editor h3 { margin: 1.5rem 0 0.5rem; font-family: var(--font-heading), var(--font-bangla-heading), 'Noto Serif Bengali', sans-serif; font-size: 1.35rem; line-height: 1.4; font-weight: 700; }
         .tiptap-editor ul { list-style: disc; padding-left: 1.5rem; margin: 1rem 0; }
         .tiptap-editor ol { list-style: decimal; padding-left: 1.5rem; margin: 1rem 0; }
         .tiptap-editor li { margin: 0.25rem 0; }

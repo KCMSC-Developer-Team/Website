@@ -755,7 +755,7 @@ export function KnowledgeQuiz({ locale }: { locale: Locale }) {
         }
         .kq-welcome h2,
         .kq-result h2 {
-          font-family: var(--font-heading, Georgia, serif);
+          font-family: var(--font-heading), var(--font-bangla-heading), sans-serif;
           font-size: clamp(28px, 5vw, 38px);
           font-weight: 500;
           line-height: 1.12;
@@ -849,7 +849,7 @@ export function KnowledgeQuiz({ locale }: { locale: Locale }) {
           transition: width 0.2s;
         }
         .kq-question-view h2 {
-          font-family: var(--font-heading, Georgia, serif);
+          font-family: var(--font-heading), var(--font-bangla-heading), sans-serif;
           font-weight: 500;
           font-size: clamp(23px, 4vw, 30px);
           line-height: 1.3;
@@ -960,7 +960,7 @@ export function KnowledgeQuiz({ locale }: { locale: Locale }) {
           color: #176b45;
         }
         .kq-score strong {
-          font-family: var(--font-heading, Georgia, serif);
+          font-family: var(--font-heading), var(--font-bangla-heading), sans-serif;
           font-size: 66px;
           line-height: 1;
           font-weight: 500;
@@ -984,7 +984,7 @@ export function KnowledgeQuiz({ locale }: { locale: Locale }) {
           color: #176b45;
         }
         .kq-quote blockquote {
-          font-family: var(--font-heading, Georgia, serif);
+          font-family: var(--font-heading), var(--font-bangla-heading), sans-serif;
           font-size: 17px;
           line-height: 1.5;
           font-style: italic;

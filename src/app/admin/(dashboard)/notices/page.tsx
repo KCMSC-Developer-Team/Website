@@ -1,11 +1,26 @@
 
 import Link from "next/link";
 import { prisma } from "@/lib/db";
-import { deleteNoticeAction } from "./actions";
+import { deleteNoticeAction, sendNoticeEmailAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
-export default async function NoticesListPage() {
+const EMAIL_MESSAGES: Record<string, { text: string; isError?: boolean }> = {
+  sent: { text: "The notice email was sent to the Website Subscribers segment." },
+  already_sent: { text: "This notice was already sent; no duplicate email was created." },
+  failed: {
+    text: "The notice was saved, but Resend could not send the email. Check the Resend settings and retry.",
+    isError: true,
+  },
+  unpublished: { text: "Only published notices can be emailed.", isError: true },
+};
+
+export default async function NoticesListPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ email?: string }>;
+}) {
+  const { email } = await searchParams;
   const notices = await prisma.notice.findMany({
     orderBy: { createdAt: "desc" },
   });
@@ -21,6 +36,19 @@ export default async function NoticesListPage() {
           New notice
         </Link>
       </div>
+
+      {email && EMAIL_MESSAGES[email] ? (
+        <p
+          role={EMAIL_MESSAGES[email]!.isError ? "alert" : "status"}
+          className={`mt-4 border px-4 py-3 text-sm ${
+            EMAIL_MESSAGES[email]!.isError
+              ? "border-red-300 bg-red-50 text-red-800"
+              : "border-green-300 bg-green-50 text-green-800"
+          }`}
+        >
+          {EMAIL_MESSAGES[email]!.text}
+        </p>
+      ) : null}
 
       {notices.length === 0 ? (
         <p className="mt-8 rounded-lg border border-dashed border-border p-8 text-center text-ink-muted">
@@ -49,6 +77,14 @@ export default async function NoticesListPage() {
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-4">
+                {n.isPublished ? (
+                  <form action={sendNoticeEmailAction}>
+                    <input type="hidden" name="id" value={n.id} />
+                    <button type="submit" className="text-sm text-primary hover:underline">
+                      Send email
+                    </button>
+                  </form>
+                ) : null}
                 <Link
                   href={`/admin/notices/${n.id}/edit`}
                   className="text-sm text-primary hover:underline"

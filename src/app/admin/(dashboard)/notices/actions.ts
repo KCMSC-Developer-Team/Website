@@ -11,6 +11,7 @@ import { requireAdmin } from "@/lib/session";
 import { logAudit } from "@/lib/audit";
 import { NOTICE_UPLOAD_DIR, noticeImageFilename, isNoticeBlobUrl, isValidNoticeImageUrl } from "@/lib/notice-images";
 import { parseDhakaDate } from "@/lib/notice-format";
+import { sendNoticeBroadcast } from "@/lib/resend";
 
 // Only images this site uploaded to the notices folder can be attached.
 const noticeImageUrl = z
@@ -75,6 +76,47 @@ function revalidateNotices() {
   revalidatePath("/bn", "layout");
 }
 
+async function deliverNoticeEmail(
+  notice: {
+    id: string;
+    titleEn: string;
+    titleBn: string;
+    bodyEn: string;
+    bodyBn: string;
+    imageUrls: string[];
+  },
+  actor: { id: string; email: string },
+) {
+  try {
+    const result = await sendNoticeBroadcast(notice);
+    await logAudit({
+      userId: actor.id,
+      actorLabel: actor.email,
+      action: result === "already_sent" ? "NOTICE_EMAIL_ALREADY_SENT" : "SEND_NOTICE_EMAIL",
+      targetType: "Notice",
+      targetId: notice.id,
+    });
+    return result;
+  } catch (error) {
+    console.error("Unable to send notice email to Resend subscribers.", {
+      noticeId: notice.id,
+      error: error instanceof Error ? error.message : error,
+    });
+    await logAudit({
+      userId: actor.id,
+      actorLabel: actor.email,
+      action: "NOTICE_EMAIL_FAILED",
+      targetType: "Notice",
+      targetId: notice.id,
+    });
+    return "failed" as const;
+  }
+}
+
+function emailResultQuery(result: Awaited<ReturnType<typeof deliverNoticeEmail>>) {
+  return result === "failed" ? "failed" : result;
+}
+
 export async function createNoticeAction(formData: FormData) {
   const actor = await requireAdmin();
   const data = parseForm(formData);
@@ -82,6 +124,10 @@ export async function createNoticeAction(formData: FormData) {
   const notice = await prisma.notice.create({
     data: { ...data, publishedAt: data.isPublished ? new Date() : null }
   });
+
+  const emailResult = data.isPublished
+    ? await deliverNoticeEmail(notice, actor)
+    : null;
 
   await logAudit({
     userId: actor.id,
@@ -92,7 +138,11 @@ export async function createNoticeAction(formData: FormData) {
   });
 
   revalidateNotices();
-  redirect("/admin/notices");
+  redirect(
+    emailResult
+      ? `/admin/notices?email=${emailResultQuery(emailResult)}`
+      : "/admin/notices",
+  );
 }
 
 export async function updateNoticeAction(id: string, formData: FormData) {
@@ -100,7 +150,7 @@ export async function updateNoticeAction(id: string, formData: FormData) {
   const data = parseForm(formData);
   const existing = await prisma.notice.findUniqueOrThrow({ where: { id } });
 
-  await prisma.notice.update({
+  const updatedNotice = await prisma.notice.update({
     where: { id },
     data: {
       ...data,
@@ -108,6 +158,11 @@ export async function updateNoticeAction(id: string, formData: FormData) {
         data.isPublished && !existing.isPublished ? new Date() : existing.publishedAt
     }
   });
+
+  const emailResult =
+    data.isPublished && !existing.isPublished
+      ? await deliverNoticeEmail(updatedNotice, actor)
+      : null;
 
   // Images removed from this notice are deleted from disk.
   const removed = existing.imageUrls.filter((url) => !data.imageUrls.includes(url));
@@ -122,7 +177,23 @@ export async function updateNoticeAction(id: string, formData: FormData) {
   });
 
   revalidateNotices();
-  redirect("/admin/notices");
+  redirect(
+    emailResult
+      ? `/admin/notices?email=${emailResultQuery(emailResult)}`
+      : "/admin/notices",
+  );
+}
+
+export async function sendNoticeEmailAction(formData: FormData) {
+  const actor = await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const notice = await prisma.notice.findUnique({ where: { id } });
+
+  if (!notice?.isPublished) redirect("/admin/notices?email=unpublished");
+
+  const result = await deliverNoticeEmail(notice, actor);
+  revalidateNotices();
+  redirect(`/admin/notices?email=${emailResultQuery(result)}`);
 }
 
 export async function deleteNoticeAction(formData: FormData) {

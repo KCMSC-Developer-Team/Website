@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
+import { startTransition } from "react";
 import { locales, type Locale } from "@/i18n/config";
 
 export function LanguageSwitcher({ current }: { current: Locale }) {
@@ -10,7 +11,16 @@ export function LanguageSwitcher({ current }: { current: Locale }) {
   function switchTo(locale: Locale) {
     if (locale === current) return;
     const rest = pathname.split("/").slice(2).join("/");
-    router.push(`/${locale}/${rest}`);
+    const destination = rest ? `/${locale}/${rest}` : `/${locale}`;
+    const navigate = () =>
+      startTransition(() => router.push(destination));
+    const startViewTransition = Reflect.get(document, "startViewTransition");
+
+    if (typeof startViewTransition === "function") {
+      startViewTransition.call(document, navigate);
+    } else {
+      navigate();
+    }
   }
 
   return (

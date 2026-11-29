@@ -1,8 +1,5 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
 
 export type ExploreItem = {
   title: string;
@@ -12,87 +9,61 @@ export type ExploreItem = {
   link: string;
 };
 
-/** Three-part explorer: pick a tab (click or hover) to preview that part of school life. */
-export function ExploreTabs({ items, kicker }: { items: ExploreItem[]; kicker: string }) {
-  const [active, setActive] = useState(0);
-  const item = items[active] ?? items[0];
-  if (!item) return null;
-
+export function ExploreTabs({
+  items,
+  kicker,
+}: {
+  items: ExploreItem[];
+  kicker: string;
+}) {
   return (
-    <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)] lg:gap-10">
-      <div role="tablist" aria-orientation="vertical" className="flex min-w-0 flex-col gap-3">
-        {items.map((it, i) => {
-          const selected = i === active;
-          return (
-            <button
-              key={it.title}
-              type="button"
-              role="tab"
-              id={`explore-tab-${i}`}
-              aria-selected={selected}
-              aria-controls="explore-panel"
-              onClick={() => setActive(i)}
-              onMouseEnter={() => setActive(i)}
-              onFocus={() => setActive(i)}
-              className={`group flex items-center gap-4 rounded-2xl border px-5 py-5 text-left transition-all duration-300 ease-out ${
-                selected
-                  ? "border-[#1f8a5b] bg-white shadow-[var(--kc-shadow-lift)]"
-                  : "border-[#d3e3d8] bg-white/60 hover:-translate-y-0.5 hover:bg-white"
-              }`}
-            >
-              <span
-                className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl font-heading text-xl transition-colors duration-300 ${
-                  selected ? "bg-[#1f8a5b] text-white" : "bg-[#e3f2e9] text-[#176b45]"
-                }`}
-              >
-                0{i + 1}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-heading text-2xl leading-tight text-[#124c36]">{it.title}</span>
-                <span className="mt-1 line-clamp-2 block text-sm leading-6 text-[#69716b]">{it.body}</span>
-              </span>
-              <span
-                aria-hidden="true"
-                className={`text-lg text-[#1f8a5b] transition-transform duration-300 ${selected ? "translate-x-1" : "group-hover:translate-x-1"}`}
-              >
-                →
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      <div
-        id="explore-panel"
-        role="tabpanel"
-        aria-labelledby={`explore-tab-${active}`}
-        key={active}
-        className="kc-explore-panel relative min-w-0 w-full overflow-hidden rounded-3xl bg-white shadow-[var(--kc-shadow-lift)]"
-      >
-        <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#e7e4da]">
+    <div className="kc-explore-grid">
+      {items.map((item, index) => (
+        <Link
+          key={item.title}
+          href={item.href}
+          className="kc-explore-card group flex flex-col justify-between p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-4 focus-visible:ring-offset-[#176b45] sm:p-6 lg:p-7"
+        >
           <Image
             src={item.image}
-            alt={item.title}
+            alt=""
             fill
-            sizes="(min-width: 1024px) 55vw, 100vw"
-            className="object-cover transition duration-700 ease-out hover:scale-[1.04]"
+            sizes="(min-width: 1024px) 34vw, (min-width: 640px) 33vw, 100vw"
+            className="kc-explore-card-image object-cover"
           />
-          <span className="absolute left-5 top-5 rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-[.16em] text-[#8a7740] backdrop-blur">
-            {kicker}
-          </span>
-        </div>
-        <div className="p-7 sm:p-9">
-          <h3 className="font-heading text-3xl text-[#124c36]">{item.title}</h3>
-          <p className="mt-3 max-w-xl text-[15px] leading-7 text-[#58645c]">{item.body}</p>
-          <Link
-            href={item.href}
-            className="group mt-7 inline-flex items-center gap-3 rounded-full bg-[#1f8a5b] px-5 py-3 text-sm font-semibold text-white transition-colors duration-300 hover:bg-[#124c36]"
-          >
-            {item.link}
-            <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">↗</span>
-          </Link>
-        </div>
-      </div>
+          <span
+            aria-hidden="true"
+            className="kc-explore-card-shade absolute inset-0 -z-0"
+          />
+
+          <div className="relative z-10 flex items-start justify-between gap-3">
+            <span className="rounded-full border border-white/35 bg-[#0b3328]/30 px-3 py-1 text-[9px] font-semibold uppercase tracking-[.15em] text-white/85 backdrop-blur-md sm:text-[10px]">
+              {kicker}
+            </span>
+            <span className="kc-explore-card-index font-heading text-6xl font-normal leading-none sm:text-7xl">
+              0{index + 1}
+            </span>
+          </div>
+
+          <div className="relative z-10">
+            <h3 className="font-heading text-2xl leading-tight tracking-[-.02em] text-white sm:text-[clamp(1.65rem,2.4vw,2.5rem)]">
+              {item.title}
+            </h3>
+            <p className="mt-3 line-clamp-4 max-w-md text-[12px] leading-5 text-white/80 sm:text-[13px] sm:leading-6">
+              {item.body}
+            </p>
+            <span className="mt-5 flex items-center justify-between border-t border-white/30 pt-3 text-xs font-semibold tracking-wide text-white sm:mt-6 sm:pt-4 sm:text-sm">
+              {item.link}
+              <span
+                aria-hidden="true"
+                className="grid h-8 w-8 place-items-center rounded-full border border-white/50 text-base transition-all duration-300 group-hover:translate-x-1 group-hover:bg-white group-hover:text-[#124c36]"
+              >
+                ↗
+              </span>
+            </span>
+          </div>
+        </Link>
+      ))}
     </div>
   );
 }

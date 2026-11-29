@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/i18n/config";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
@@ -15,6 +15,9 @@ type MenuGroup = {
   description: string;
   links: MenuLink[];
 };
+
+const CAMPUS_MAP_HREF =
+  "https://maps.google.com/?q=K+C+Model+School+%26+College+Dhaka";
 
 type PortalIconName = "admin" | "users" | "faculty" | "writer";
 
@@ -64,9 +67,11 @@ function PortalIcon({ name }: { name: PortalIconName }) {
 
 export function Navbar({ locale }: { locale: Locale }) {
   const pathname = usePathname();
+  const headerRef = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const [showTopbar, setShowTopbar] = useState(true);
+  const [topbarHidden, setTopbarHidden] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const text = (en: string, bn: string) => (locale === "bn" ? bn : en);
   const currentRoute = pathname.split("/").slice(2).join("/");
@@ -351,6 +356,16 @@ export function Navbar({ locale }: { locale: Locale }) {
   }, []);
 
   useEffect(() => {
+    if (showTopbar) {
+      setTopbarHidden(false);
+      return;
+    }
+
+    const timer = window.setTimeout(() => setTopbarHidden(true), 300);
+    return () => window.clearTimeout(timer);
+  }, [showTopbar]);
+
+  useEffect(() => {
     const close = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setOpen(false);
@@ -365,13 +380,35 @@ export function Navbar({ locale }: { locale: Locale }) {
     };
   }, [open]);
 
+  useEffect(() => {
+    if (!activeMenu) return;
+
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      if (
+        event.target instanceof Node &&
+        headerRef.current &&
+        !headerRef.current.contains(event.target)
+      ) {
+        setActiveMenu(null);
+      }
+    };
+
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    return () =>
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+  }, [activeMenu]);
+
   const closeMobile = () => setOpen(false);
 
   return (
     <>
       <header
-        className="kc-site-header sticky top-0 z-50 border-b border-[#d9d8cf] bg-[#fffdf8]/95 backdrop-blur"
-        onMouseLeave={() => setActiveMenu(null)}
+        ref={headerRef}
+        className={`kc-site-header sticky top-0 z-50 border-b backdrop-blur transition-[background-color,border-color] duration-500 ease-in-out ${
+          topbarHidden
+            ? "is-topbar-hidden border-white/10 bg-[#176b45]"
+            : "border-[#d9d8cf] bg-[#fffdf8]/95"
+        }`}
       >
         <div
           className={`kc-topbar overflow-hidden bg-[#176b45] text-white transition-[max-height,opacity,transform] duration-300 ease-in-out ${
@@ -441,7 +478,7 @@ export function Navbar({ locale }: { locale: Locale }) {
             </nav>
           </div>
         </div>
-        <div className="kc-navbar-inner mx-auto flex h-[66px] w-full max-w-[1280px] items-center px-3 sm:px-6 lg:h-[72px] lg:px-10">
+        <div className="kc-navbar-inner mx-auto flex h-[60px] w-full max-w-[1280px] items-center px-3 sm:px-6 lg:h-[64px] lg:px-10">
           <Link
             href={`/${locale}`}
             className="kc-navbar-brand flex min-w-0 shrink items-center gap-2 sm:gap-3"
@@ -457,7 +494,7 @@ export function Navbar({ locale }: { locale: Locale }) {
                 className="block h-full w-full object-contain"
               />
             </span>
-            <span className="kc-navbar-title block min-w-0 font-heading text-[15px] font-normal leading-tight text-[#124c36] sm:whitespace-nowrap sm:text-[17px]">
+            <span className="kc-navbar-title block min-w-0 font-heading text-[15px] font-bold leading-tight text-[#124c36] sm:whitespace-nowrap sm:text-[17px]">
               K C Model School & College
             </span>
           </Link>
@@ -475,29 +512,63 @@ export function Navbar({ locale }: { locale: Locale }) {
                 <div
                   key={group.id}
                   className="kc-mega-trigger flex h-full items-center"
-                  onMouseEnter={() =>
-                    setActiveMenu(hasMegaMenu ? group.id : null)
-                  }
                 >
-                  <Link
-                    href={`/${locale}/${group.href}`}
-                    className={`kc-nav-link !rounded-none !px-[10px] 2xl:!px-3 ${activeMenu === group.id || (group.id === "student-life" && ["events", "gallery"].includes(currentRoute)) ? "is-active" : ""}`}
-                    aria-haspopup={hasMegaMenu ? "true" : undefined}
-                    aria-expanded={
-                      hasMegaMenu ? activeMenu === group.id : undefined
-                    }
-                    onFocus={() => setActiveMenu(hasMegaMenu ? group.id : null)}
-                    aria-current={
-                      group.id === "student-life" && ["events", "gallery"].includes(currentRoute)
-                        ? "location"
-                        : undefined
-                    }
-                  >
-                    {group.label}
-                  </Link>
+                  {hasMegaMenu ? (
+                    <button
+                      type="button"
+                      className={`kc-nav-link !rounded-none !px-[10px] 2xl:!px-3 ${activeMenu === group.id ? "is-active" : ""}`}
+                      aria-haspopup="true"
+                      aria-expanded={activeMenu === group.id}
+                      aria-controls={
+                        activeMenu === group.id ? "kc-mega-panel" : undefined
+                      }
+                      onClick={() =>
+                        setActiveMenu((current) =>
+                          current === group.id ? null : group.id,
+                        )
+                      }
+                    >
+                      {group.label}
+                    </button>
+                  ) : (
+                    <Link
+                      href={`/${locale}/${group.href}`}
+                      className={`kc-nav-link !rounded-none !px-[10px] 2xl:!px-3 ${group.id === "student-life" && ["events", "gallery"].includes(currentRoute) ? "is-active" : ""}`}
+                      aria-current={
+                        group.id === "student-life" && ["events", "gallery"].includes(currentRoute)
+                          ? "location"
+                          : undefined
+                      }
+                    >
+                      {group.label}
+                    </Link>
+                  )}
                 </div>
               );
             })}
+            <a
+              href={CAMPUS_MAP_HREF}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={text("Open the campus map", "ক্যাম্পাসের মানচিত্র খুলুন")}
+              className="kc-nav-link !gap-1.5 !rounded-none !px-[10px] 2xl:!px-3"
+            >
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+                <circle cx="12" cy="10" r="2.5" />
+              </svg>
+              {text("Map", "মানচিত্র")}
+            </a>
           </nav>
 
           <div className="kc-navbar-actions ml-auto flex shrink-0 items-center gap-1.5 sm:ml-4 sm:gap-2">
@@ -515,9 +586,8 @@ export function Navbar({ locale }: { locale: Locale }) {
 
           {activeMenu && (
             <div
+              id="kc-mega-panel"
               className="kc-mega-panel"
-              onMouseEnter={() => setActiveMenu(activeMenu)}
-              onMouseLeave={() => setActiveMenu(null)}
             >
               {groups
                 .filter((group) => group.id === activeMenu)
@@ -689,6 +759,30 @@ export function Navbar({ locale }: { locale: Locale }) {
                 ))}
               </div>
             </div>
+            <a
+              href={CAMPUS_MAP_HREF}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={closeMobile}
+              className="mt-4 flex items-center gap-3 rounded-xl border border-[#d9d8cf] bg-white px-4 py-3 text-sm font-medium text-[#176b45] transition-colors hover:border-[#176b45]"
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+                <circle cx="12" cy="10" r="2.5" />
+              </svg>
+              <span className="flex-1">{text("Campus map", "ক্যাম্পাসের মানচিত্র")}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
             <div className="mt-5 rounded-xl border border-[#d9d8cf] bg-[#fffdf8] p-5">
               <p className="text-sm leading-6 text-[#69716b]">
                 {text(

@@ -4,6 +4,7 @@ import { isLocale, type Locale } from "@/i18n/config";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { prisma } from "@/lib/db";
 import { formatNoticeDate } from "@/lib/notice-format";
+import { getPublicUploadUrl } from "@/lib/notice-image-url";
 
 export const dynamic = "force-dynamic";
 
@@ -43,7 +44,7 @@ export default async function NoticeDetailPage({
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 key={url}
-                src={url}
+                src={getPublicUploadUrl(url)}
                 alt={`${title} ${i + 1}`}
                 className="w-full rounded-lg border border-border bg-[#f4f5f1] object-contain"
               />

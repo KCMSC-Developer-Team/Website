@@ -1,9 +1,9 @@
 {
   "name": "kcmsc-website",
-  "version": "0.1.0-phase1",
+  "version": "26",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --turbo",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
@@ -13,7 +13,7 @@
     "storage:migrate-legacy": "node scripts/migrate-legacy-uploads.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/noto-sans-bengali": "^5.3.0",
+    "@fontsource-variable/inter": "^5.3.0",
     "@fontsource-variable/noto-serif-bengali": "^5.3.0",
     "@prisma/client": "6.19.0",
     "@tiptap/extension-link": "^2.27.3",
@@ -36,6 +36,7 @@
     "react-easy-crop": "^6.2.4",
     "react-icons": "^5.7.0",
     "sanitize-html": "^2.17.0",
+    "sharp": "^0.35.5",
     "xlsx": "^0.18.5",
     "zod": "3.23.8"
   },

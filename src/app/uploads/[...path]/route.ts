@@ -21,22 +21,24 @@ export async function GET(
 
   if (
     !Array.isArray(segments) ||
-    segments.length !== 2 ||
-    segments.some(
+    segments.length !== 2
+  ) {
+    return new NextResponse("Not found", { status: 404 });
+  }
+
+  const [directory, filename] = segments;
+
+  if (
+    !directory ||
+    !filename ||
+    [directory, filename].some(
       (part) =>
-        !part ||
         part === "." ||
         part === ".." ||
         part.includes("/") ||
         part.includes("\\"),
     )
   ) {
-    return new NextResponse("Not found", { status: 404 });
-  }
-
-  const filename = segments[1];
-
-  if (!filename) {
     return new NextResponse("Not found", { status: 404 });
   }
 
@@ -48,7 +50,7 @@ export async function GET(
   }
 
   try {
-    const bytes = await readFile(getUploadPath(...segments));
+    const bytes = await readFile(getUploadPath(directory, filename));
 
     return new NextResponse(new Uint8Array(bytes), {
       headers: {

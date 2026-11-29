@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/noto-serif-bengali";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://kcmsc.edu.bd"),

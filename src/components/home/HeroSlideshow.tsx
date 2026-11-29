@@ -1,8 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Slide = { image: string; kicker: string; title: string; body: string };
 const slides: Slide[] = [
@@ -21,6 +20,9 @@ const slidesBn: Slide[] = [
 export function HeroSlideshow({ locale = "en" }: { locale?: string }) {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [headerHeight, setHeaderHeight] = useState<number | null>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
   const copy = (locale === "bn" ? slidesBn : slides)[active] ?? slides[0]!;
 
   useEffect(() => {
@@ -29,39 +31,98 @@ export function HeroSlideshow({ locale = "en" }: { locale?: string }) {
     return () => window.clearInterval(timer);
   }, [paused]);
 
+  useEffect(() => {
+    let animationFrame: number | null = null;
+    let lastFrameTime = 0;
+    let targetProgress = 0;
+    let currentProgress = 0;
+
+    const applyProgress = (progress: number) => {
+      const frame = frameRef.current;
+      frame?.style.setProperty("--kc-home-hero-y", `${-8 * progress}px`);
+      frame?.style.setProperty("--kc-home-hero-z", `${-18 * progress}px`);
+      frame?.style.setProperty("--kc-home-hero-scale", `${1.06 - 0.04 * progress}`);
+      frame?.style.setProperty("--kc-home-hero-tilt", `${0.45 * progress}deg`);
+    };
+
+    const animateProgress = (time: number) => {
+      animationFrame = null;
+      const elapsed = lastFrameTime ? time - lastFrameTime : 16;
+      lastFrameTime = time;
+      const easing = 1 - Math.exp(-elapsed / 100);
+      currentProgress += (targetProgress - currentProgress) * easing;
+
+      if (Math.abs(targetProgress - currentProgress) < 0.004) {
+        currentProgress = targetProgress;
+      }
+
+      applyProgress(currentProgress);
+      if (currentProgress !== targetProgress) {
+        animationFrame = window.requestAnimationFrame(animateProgress);
+      } else {
+        lastFrameTime = 0;
+      }
+    };
+
+    const updateScrollState = () => {
+      targetProgress = Math.min(1, window.scrollY / (window.innerHeight * 0.75));
+      setIsScrolled(window.scrollY > 8);
+      if (animationFrame === null) {
+        animationFrame = window.requestAnimationFrame(animateProgress);
+      }
+    };
+    updateScrollState();
+    window.addEventListener("scroll", updateScrollState, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateScrollState);
+      if (animationFrame !== null) window.cancelAnimationFrame(animationFrame);
+    };
+  }, []);
+
+  useEffect(() => {
+    const header = document.querySelector<HTMLElement>(".kc-site-header");
+    if (!header) return;
+
+    const measureHeaderHeight = () => {
+      setHeaderHeight(Math.ceil(header.getBoundingClientRect().height));
+    };
+    const updateHeaderHeight = () => {
+      if (window.scrollY <= 8) measureHeaderHeight();
+    };
+    measureHeaderHeight();
+    window.addEventListener("resize", updateHeaderHeight);
+    return () => window.removeEventListener("resize", updateHeaderHeight);
+  }, []);
+
   const previous = () => setActive((value) => (value - 1 + slides.length) % slides.length);
   const next = () => setActive((value) => (value + 1) % slides.length);
 
   return (
     <section className="kc-home-hero" aria-label="KCMSC highlights" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-      <div className="kc-home-hero-frame">
+      <div
+        ref={frameRef}
+        className={`kc-home-hero-frame${isScrolled ? " is-scrolled" : ""}`}
+        style={headerHeight === null ? undefined : { height: `calc(100svh - ${headerHeight}px)` }}
+      >
         {slides.map((item, index) => (
           <div key={item.image} className={`kc-home-hero-slide ${index === active ? "is-active" : ""}`} aria-hidden={index !== active}>
             <Image src={item.image} alt="" fill priority={index === 0} sizes="(max-width: 640px) 100vw, 100vw" className="object-cover" />
           </div>
         ))}
         <div className="kc-home-hero-shade" />
+        <div className="kc-home-hero-arrows">
+          <button type="button" onClick={previous} aria-label="Previous slide">←</button>
+          <button type="button" onClick={next} aria-label="Next slide">→</button>
+        </div>
         <div className="kc-home-hero-content">
           <div className="kc-home-hero-copy" key={`${locale}-${active}`}>
             <p className="kc-home-hero-kicker"><span>{copy.kicker}</span><i /></p>
             <h1>{copy.title}</h1>
             <p className="kc-home-hero-description">{copy.body}</p>
           </div>
-          <div className="kc-home-hero-actions">
-            <Link href={`/${locale}/admissions`} className="kc-home-hero-btn kc-home-hero-btn-primary">
-              {locale === "bn" ? "ভর্তি তথ্য" : "Admission information"}
-            </Link>
-            <Link href={`/${locale}/contact`} className="kc-home-hero-btn kc-home-hero-btn-ghost">
-              {locale === "bn" ? "যোগাযোগ করুন" : "Contact us"}
-            </Link>
-          </div>
           <div className="kc-home-hero-controls">
             <div className="kc-home-hero-dots" aria-label="Choose slide">
               {slides.map((item, index) => <button key={item.image} type="button" onClick={() => setActive(index)} aria-label={`Go to slide ${index + 1}`} aria-current={index === active} className={index === active ? "is-active" : ""} />)}
-            </div>
-            <div className="kc-home-hero-arrows">
-              <button type="button" onClick={previous} aria-label="Previous slide">←</button>
-              <button type="button" onClick={next} aria-label="Next slide">→</button>
             </div>
           </div>
         </div>

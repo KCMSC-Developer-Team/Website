@@ -2,6 +2,7 @@
 
 import { useState, type ChangeEvent } from "react";
 import { compressImageForUpload } from "@/lib/compress-image";
+import { getPublicUploadUrl } from "@/lib/notice-image-url";
 
 const MAX_IMAGES = 10;
 
@@ -9,6 +10,7 @@ const MAX_IMAGES = 10;
 // The resulting URLs are submitted with the notice form as hidden "imageUrls" inputs.
 export function NoticeImageField({ defaultUrls = [] }: { defaultUrls?: string[] }) {
   const [urls, setUrls] = useState<string[]>(defaultUrls);
+  const [localUploadUrls, setLocalUploadUrls] = useState<Set<string>>(() => new Set());
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -39,6 +41,7 @@ export function NoticeImageField({ defaultUrls = [] }: { defaultUrls?: string[] 
         }
         const uploadedUrl = result.url;
         setUrls((previous) => [...previous, uploadedUrl]);
+        setLocalUploadUrls((previous) => new Set(previous).add(uploadedUrl));
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Upload failed.");
@@ -59,11 +62,22 @@ export function NoticeImageField({ defaultUrls = [] }: { defaultUrls?: string[] 
           {urls.map((url, index) => (
             <li key={url} className="relative overflow-hidden rounded-md border border-border bg-white">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={url} alt={`News image ${index + 1}`} className="aspect-square w-full object-cover" />
+              <img
+                src={localUploadUrls.has(url) ? url : getPublicUploadUrl(url)}
+                alt={`News image ${index + 1}`}
+                className="aspect-square w-full object-cover"
+              />
               <input type="hidden" name="imageUrls" value={url} />
               <button
                 type="button"
-                onClick={() => setUrls((previous) => previous.filter((item) => item !== url))}
+                onClick={() => {
+                  setUrls((previous) => previous.filter((item) => item !== url));
+                  setLocalUploadUrls((previous) => {
+                    const next = new Set(previous);
+                    next.delete(url);
+                    return next;
+                  });
+                }}
                 className="absolute right-1 top-1 rounded bg-white/90 px-2 py-0.5 text-xs text-brick hover:bg-white"
               >
                 Remove

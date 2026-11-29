@@ -9,8 +9,8 @@ import { Reveal } from "./Reveal";
 import { CountUp } from "@/components/motion/CountUp";
 import { Bar, Ring } from "@/components/motion/Charts";
 import { NoticeNewsSection } from "./NoticeNewsSection";
+import { NoticeSubscribeForm } from "@/components/notices/NoticeSubscribeForm";
 import type { Notice } from "@prisma/client";
-import { FaUserGraduate, FaLayerGroup, FaLanguage, FaClock } from "react-icons/fa6";
 
 const copy = {
   en: {
@@ -147,21 +147,21 @@ export function LandingExperience({
   alumni = [],
   faculty = [],
   notices = [],
+  noticesUnavailable = false,
 }: {
   locale: Locale;
   alumni?: AlumniMessage[];
   faculty?: FacultyCard[];
   notices?: Notice[];
+  noticesUnavailable?: boolean;
 }) {
   const t = copy[locale];
 
-  // Glance cards: white by default; a grey dot in each card grows and fills the
-  // whole card with the main green on hover (the card itself does not move).
   const stats = [
-    { label: t.students, value: t.studentsValue, icon: <FaUserGraduate /> },
-    { label: t.range, value: t.rangeValue, icon: <FaLayerGroup /> },
-    { label: t.versions, value: t.versionsValue, icon: <FaLanguage /> },
-    { label: t.hours, value: t.hoursValue, icon: <FaClock /> },
+    { label: t.students, value: t.studentsValue },
+    { label: t.range, value: t.rangeValue },
+    { label: t.versions, value: t.versionsValue },
+    { label: t.hours, value: t.hoursValue },
   ];
 
   const leaders = [
@@ -222,46 +222,23 @@ export function LandingExperience({
     <div className="kc-homepage bg-[#f7f5ef] text-[#242824]" data-no-reveal>
       <HeroSlideshow locale={locale} />
 
-      {/* ───────── At a glance: stat cards floating over the bottom of the hero ───────── */}
-      <section aria-label={t.glanceKicker} className="relative z-20 -mt-[64px] w-full px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto grid max-w-[1180px] grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {stats.map((s, index) => (
-            <Reveal key={s.label} delay={index * 110} className="h-full">
-              <div className="group relative isolate flex h-full min-h-[176px] cursor-default select-none flex-col overflow-hidden rounded-2xl border border-[#e4e2da] bg-white p-5 shadow-[var(--kc-shadow-lift)] sm:p-6">
-                {/* Green wave that expands from the bottom centre and fills the card on hover */}
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 -z-10 bg-[#176b45] [clip-path:ellipse(0%_0%_at_50%_100%)] transition-[clip-path] duration-[900ms] ease-out group-hover:[clip-path:ellipse(150%_150%_at_50%_100%)]"
-                />
-
-                <div className="flex items-center justify-between">
-                  <span
-                    aria-hidden="true"
-                    className="grid h-11 w-11 place-items-center rounded-xl bg-[#e6f3ec] text-lg text-[#176b45] transition-colors duration-700 group-hover:bg-white/15 group-hover:text-white"
-                  >
-                    {s.icon}
-                  </span>
-                  <span className="font-heading text-sm tabular-nums text-[#8a948e] transition-colors duration-700 group-hover:text-white/70">
-                    {`0${index + 1}`}
-                  </span>
-                </div>
-
-                <div className="mt-auto pt-6">
-                  <p className="text-[11px] font-semibold uppercase tracking-[.18em] text-[#1f8a5b] transition-colors duration-700 group-hover:text-white/85 sm:text-xs">
-                    {s.label}
-                  </p>
-                  <p className="mt-2 min-h-[2.4em] break-words font-heading text-[1.3rem] leading-[1.2] tracking-[-.01em] text-[#124c36] transition-colors duration-700 group-hover:text-white sm:text-[1.5rem]">
-                    {index === 0 ? <CountUp text={s.value} duration={1800} /> : s.value}
-                  </p>
-                </div>
+      {/* ───────── At-a-glance stats in a single strip below the hero ───────── */}
+      <div className="kc-home-content">
+        <section aria-label={t.glanceKicker} className="kc-home-stats-wrap w-full">
+          <div className="kc-home-stats-strip">
+            {stats.map((s, index) => (
+              <div key={s.label} className="kc-home-stat">
+                <p className="kc-home-stat-label">{s.label}</p>
+                <p className="kc-home-stat-value">
+                  {index === 0 ? <CountUp text={s.value} duration={1800} /> : s.value}
+                </p>
               </div>
-            </Reveal>
-          ))}
-        </div>
-      </section>
+            ))}
+          </div>
+        </section>
 
       {/* ───────── The School ───────── */}
-      <section className="relative overflow-hidden bg-[#f7f5ef] py-20 lg:py-28">
+      <section className="relative overflow-hidden bg-[#f7f5ef] pt-12 pb-8 sm:pt-14 sm:pb-10 lg:pt-16 lg:pb-10">
         <div className="mx-auto grid max-w-[1180px] items-center gap-12 px-5 sm:px-8 lg:grid-cols-[.9fr_1.1fr] lg:gap-20 lg:px-10">
           <Reveal variant="left">
             <p className="kc-classic-kicker">{t.storyKicker}</p>
@@ -316,10 +293,14 @@ export function LandingExperience({
         </div>
       </section>
 
-      <NoticeNewsSection locale={locale} notices={notices} />
+      <NoticeNewsSection
+        locale={locale}
+        notices={notices}
+        unavailable={noticesUnavailable}
+      />
 
       {/* ───────── Leadership ───────── */}
-      <section className="relative overflow-hidden bg-[#fffdf8] py-16 lg:py-20">
+      <section className="relative overflow-hidden bg-[#fffdf8] py-14 sm:py-16 lg:py-20">
         <div className="pointer-events-none absolute -right-24 -top-28 h-96 w-96 rounded-full bg-[#d5efe2] blur-3xl kc-orb" />
         <div className="pointer-events-none absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-[#f6e9bf] blur-3xl kc-orb" />
         <div className="relative mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-10">
@@ -388,49 +369,50 @@ export function LandingExperience({
         </div>
       </section>
 
-      {/* ───────── Faculty slideshow (dark band) ───────── */}
+      {/* ───────── Faculty columns (dark band) ───────── */}
       {faculty.length > 0 && (
-        <section className="kc-faculty-band relative overflow-hidden py-20 lg:py-28">
-          <div className="relative mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-10">
-            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-              <Reveal className="max-w-2xl">
-                <p className="text-[12px] font-medium uppercase tracking-[.18em] text-[#6fe0a9]">{t.facultyKicker}</p>
-                <h2 className="mt-3 font-heading text-[clamp(2.15rem,4.4vw,4.25rem)] leading-[.99] tracking-[-.035em] text-white">
-                  {t.facultyTitle}
-                </h2>
-                <p className="mt-5 max-w-xl text-[15px] leading-7 text-white/70">{t.facultyBody}</p>
-              </Reveal>
-              <Reveal delay={120}>
-                <Link href={`/${locale}/teachers`} className="kc-faculty-link shrink-0">
-                  {t.facultyLink}
-                  <span aria-hidden="true">↗</span>
-                </Link>
-              </Reveal>
-            </div>
+        <section className="kc-faculty-band relative overflow-hidden py-8 sm:py-10 lg:py-12">
+          <div className="relative mx-auto grid max-w-[1180px] items-center gap-8 px-4 sm:px-8 lg:grid-cols-[1.15fr_.85fr] lg:gap-14 lg:px-10">
+            <Reveal className="min-w-0">
+              <FacultyShowcase locale={locale} faculty={faculty} ariaLabel={t.facultyKicker} />
+            </Reveal>
+            <Reveal className="max-w-xl" delay={120}>
+              <p className="text-[12px] font-medium uppercase tracking-[.18em] text-[#6fe0a9]">{t.facultyKicker}</p>
+              <h2 className="mt-3 font-heading text-[clamp(2.15rem,4.4vw,4.25rem)] leading-[.99] tracking-[-.035em] text-white">
+                {t.facultyTitle}
+              </h2>
+              <p className="mt-5 max-w-xl text-[15px] leading-7 text-white/70">{t.facultyBody}</p>
+              <Link href={`/${locale}/teachers`} className="kc-faculty-link mt-6">
+                {t.facultyLink}
+                <span aria-hidden="true">↗</span>
+              </Link>
+            </Reveal>
           </div>
-          <Reveal delay={150} className="relative mt-12">
-            <FacultyShowcase locale={locale} faculty={faculty} ariaLabel={t.facultyKicker} />
-          </Reveal>
         </section>
       )}
 
-      {/* ───────── Explore: interactive tabs ───────── */}
-      <section className="bg-[#f7f5ef] py-20 lg:py-28">
+      {/* ───────── Explore: image-led school-life cards ───────── */}
+      <section className="kc-explore-section py-14 sm:py-16 lg:py-20">
         <div className="mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-10">
-          <Reveal className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-            <div className="max-w-2xl">
+          <div className="mb-9 flex flex-col justify-between gap-5 sm:flex-row sm:items-end sm:gap-8 lg:mb-12">
+            <Reveal className="max-w-3xl">
               <p className="kc-classic-kicker">{t.focusKicker}</p>
               <h2 className="kc-classic-title mt-3">{t.focusTitle}</h2>
-            </div>
-          </Reveal>
-          <Reveal delay={120} className="mt-12">
+            </Reveal>
+            <Reveal delay={100} className="flex shrink-0 items-center gap-2 pb-1">
+              <span className="font-heading text-4xl leading-none text-[#176b45]">01</span>
+              <span className="h-px w-10 bg-[#c9a83f]" aria-hidden="true" />
+              <span className="font-heading text-2xl leading-none text-[#a3a79f]">03</span>
+            </Reveal>
+          </div>
+          <Reveal delay={120}>
             <ExploreTabs items={explore} kicker={t.focusKicker} />
           </Reveal>
         </div>
       </section>
 
       {/* ───────── Academic results ───────── */}
-      <section className="border-y border-[#e4e2da] bg-[#fffdf8] py-20 lg:py-28">
+      <section className="border-y border-[#e4e2da] bg-[#fffdf8] py-14 sm:py-16 lg:py-20">
         <div className="mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-10">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <Reveal className="max-w-xl">
@@ -488,7 +470,7 @@ export function LandingExperience({
 
       {/* ───────── Alumni ───────── */}
       {alumni.length > 0 && (
-        <section className="bg-[#f7f5ef] py-20 lg:py-28">
+        <section className="bg-[#f7f5ef] py-14 sm:py-16 lg:py-20">
           <div className="mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-10">
             <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
               <Reveal className="max-w-2xl">
@@ -530,28 +512,50 @@ export function LandingExperience({
       )}
 
       {/* ───────── Admissions call to action ───────── */}
-      <section className="bg-[#f7f5ef] px-4 pb-20 pt-4 sm:px-8 sm:pb-28">
-        <Reveal>
-          <div className="kc-dash-hero kc-cta relative mx-auto grid max-w-[1180px] gap-8 rounded-[32px] px-6 py-12 shadow-lift sm:px-12 sm:py-16 lg:grid-cols-[1fr_auto] lg:items-end">
-            <div className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full bg-[#27a872]/30 blur-3xl kc-orb" />
-            <div className="relative">
+      <section className="kc-admissions-band relative overflow-hidden py-14 sm:py-16 lg:py-20">
+        <div className="relative mx-auto grid max-w-[1180px] items-center gap-8 px-5 sm:px-8 lg:grid-cols-[1.05fr_.95fr] lg:gap-14 lg:px-10">
+          <Reveal>
+            <div className="max-w-2xl">
               <p className="kc-light-kicker">{t.admissionKicker}</p>
               <h2 className="mt-3 max-w-3xl font-heading text-[clamp(2.2rem,4vw,3.75rem)] font-normal leading-[1.02] tracking-[-.03em]">
                 {t.admissionTitle}
               </h2>
               <p className="mt-4 max-w-xl text-base leading-8 text-white/80">{t.admissionBody}</p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Link href={`/${locale}/admissions`} className="kc-classic-button kc-classic-button-light">
+                  {t.admissionLink}
+                </Link>
+                <Link href={`/${locale}/contact`} className="kc-classic-button kc-classic-button-ghost-light">
+                  {t.contactLink}
+                </Link>
+              </div>
             </div>
-            <div className="relative flex flex-wrap gap-3 lg:justify-end">
-              <Link href={`/${locale}/admissions`} className="kc-classic-button kc-classic-button-light">
-                {t.admissionLink}
-              </Link>
-              <Link href={`/${locale}/contact`} className="kc-classic-button kc-classic-button-ghost-light">
-                {t.contactLink}
-              </Link>
+          </Reveal>
+          <Reveal delay={130}>
+            <div className="kc-admissions-map relative aspect-[16/10] w-full overflow-hidden rounded-[28px] bg-[#0b3328]">
+              <iframe
+                src="https://maps.google.com/maps?q=23.858109%2C90.41308&z=15&output=embed"
+                title={
+                  locale === "bn"
+                    ? "কে সি মডেল স্কুল অ্যান্ড কলেজের অবস্থান"
+                    : "K C Model School & College campus map"
+                }
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+                className="absolute inset-0 block h-full w-full border-0"
+              />
             </div>
-          </div>
-        </Reveal>
+          </Reveal>
+        </div>
       </section>
+
+      <section className="bg-[#f7f5ef] px-5 pb-14 sm:px-8 sm:pb-16 lg:pb-20">
+        <div className="mx-auto max-w-[1180px]">
+          <NoticeSubscribeForm locale={locale} />
+        </div>
+      </section>
+      </div>
     </div>
   );
 }

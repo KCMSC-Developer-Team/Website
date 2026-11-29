@@ -67,14 +67,14 @@ export function SitePopup({ locale }: { locale: "en" | "bn" }) {
   }
 
   const ctaClass =
-    "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#176b45] px-7 py-3 text-sm font-semibold text-white shadow-[0_5px_18px_rgba(23,107,69,0.2)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#105638] hover:shadow-[0_8px_24px_rgba(23,107,69,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176b45] focus-visible:ring-offset-2 sm:w-auto";
+    "inline-flex min-h-11 max-w-[calc(100vw-2rem)] items-center justify-center gap-2 rounded-full bg-[#176b45]/95 px-5 py-2.5 text-center text-sm font-semibold text-white shadow-[0_8px_28px_rgba(0,0,0,0.3)] backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:bg-[#124c36] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#124c36]";
 
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label={isBn ? "বিশেষ ঘোষণা" : "Announcement"}
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#061c14]/75 p-0 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#061c14]/75 p-3 backdrop-blur-md sm:p-6"
     >
       <button
         type="button"
@@ -83,52 +83,44 @@ export function SitePopup({ locale }: { locale: "en" | "bn" }) {
         className="absolute inset-0 h-full w-full cursor-default"
       />
 
-      <section className="relative z-[1] flex h-full max-h-[100dvh] w-full max-w-[1180px] flex-col justify-center animate-in fade-in zoom-in-[0.99] duration-200 sm:h-auto sm:max-h-[94dvh]">
-        <button
-          type="button"
-          onClick={close}
-          aria-label={isBn ? "বন্ধ করুন" : "Close"}
-          className="absolute right-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-black/45 text-white backdrop-blur-md transition hover:bg-black/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:right-4 sm:top-4"
-        >
-          <FiX className="h-5 w-5" aria-hidden="true" />
-        </button>
-
-        {/* The announcement artwork is the entire visual. No card, frame, header or image mat. */}
-        <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden">
+      <section className="relative z-[1] flex max-h-[94dvh] w-full max-w-[1180px] items-center justify-center animate-in fade-in zoom-in-[0.99] duration-200">
+        <div className="relative flex max-h-[92dvh] max-w-full items-center justify-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={popup.imageUrl}
             alt={isBn ? "কেএসএমসি ঘোষণা" : "KCMSC announcement"}
-            className="block max-h-[calc(100dvh-104px)] w-full object-contain sm:max-h-[calc(94dvh-88px)]"
+            className="block max-h-[92dvh] max-w-full w-auto object-contain"
           />
-        </div>
-
-        {/* A single, clean bottom action bar. */}
-        <footer className="flex shrink-0 items-center justify-center bg-[#fffefa] px-4 py-3.5 sm:px-6 sm:py-4">
           {href && label ? (
-            isExternalHref(href) ? (
-              <a
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={close}
-                className={ctaClass}
-              >
-                {label}
-                <FiArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </a>
-            ) : (
-              <Link href={href} onClick={close} className={ctaClass}>
-                {label}
-                <FiArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            )
-          ) : (
-            <button type="button" onClick={close} className={ctaClass}>
-              {isBn ? "বন্ধ করুন" : "Close"}
-            </button>
-          )}
-        </footer>
+            <div className="absolute bottom-4 left-1/2 z-10 -translate-x-1/2">
+              {isExternalHref(href) ? (
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={close}
+                  className={ctaClass}
+                >
+                  {label}
+                  <FiArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </a>
+              ) : (
+                <Link href={href} onClick={close} className={ctaClass}>
+                  {label}
+                  <FiArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </Link>
+              )}
+            </div>
+          ) : null}
+          <button
+            type="button"
+            onClick={close}
+            aria-label={isBn ? "বন্ধ করুন" : "Close"}
+            className="absolute right-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-black/45 text-white backdrop-blur-md transition hover:bg-black/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          >
+            <FiX className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
       </section>
     </div>
   );

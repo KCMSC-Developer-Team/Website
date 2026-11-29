@@ -98,7 +98,7 @@ export default async function BlogArticlePage({
           }),
         }}
       />
-      <style>{`.blog-article-content{font-size:17px;line-height:1.9;color:#333b34;overflow-wrap:anywhere}.blog-article-content h2{font-family:Georgia,serif;font-size:1.8rem;margin:2rem 0 .8rem}.blog-article-content h3{font-size:1.35rem;font-weight:700;margin:1.5rem 0 .6rem}.blog-article-content p{margin:1rem 0}.blog-article-content ul{list-style:disc;padding-left:1.5rem}.blog-article-content ol{list-style:decimal;padding-left:1.5rem}.blog-article-content img{max-width:100%;height:auto;border-radius:12px;margin:1.5rem auto}.blog-article-content blockquote{border-left:3px solid #b59a4a;padding-left:1rem;color:#59665b;font-style:italic}`}</style>
+      <style>{`.blog-article-content{font-size:17px;line-height:1.9;color:#333b34;overflow-wrap:anywhere}.blog-article-content h2{font-family:var(--font-heading),var(--font-bangla-heading),'Noto Serif Bengali',sans-serif;font-size:1.8rem;margin:2rem 0 .8rem}.blog-article-content h3{font-size:1.35rem;font-weight:700;margin:1.5rem 0 .6rem}.blog-article-content p{margin:1rem 0}.blog-article-content ul{list-style:disc;padding-left:1.5rem}.blog-article-content ol{list-style:decimal;padding-left:1.5rem}.blog-article-content img{max-width:100%;height:auto;border-radius:12px;margin:1.5rem auto}.blog-article-content blockquote{border-left:3px solid #b59a4a;padding-left:1rem;color:#59665b;font-style:italic}`}</style>
     </article>
   );
 }

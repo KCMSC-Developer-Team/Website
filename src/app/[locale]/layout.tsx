@@ -8,10 +8,7 @@ import {
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { notFound } from "next/navigation";
-import "@fontsource-variable/noto-sans-bengali";
-import "@fontsource-variable/noto-serif-bengali";
 import { KnowledgeQuiz } from "@/components/engagement/KnowledgeQuiz";
-import { FloatingWhatsAppButton } from "@/components/layout/FloatingWhatsAppButton";
 import { SitePopup } from "@/components/layout/SitePopup";
 import { ScrollEffects } from "@/components/motion/ScrollEffects";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -61,7 +58,6 @@ export default async function LocaleLayout({
       <main className="kc-public-layout">{children}</main>
       <Footer locale={locale} />
       {SHOW_KNOWLEDGE_QUIZ && <KnowledgeQuiz locale={locale} />}
-      <FloatingWhatsAppButton />
       <SitePopup locale={locale} />
       <SpeedInsights />
     </div>
