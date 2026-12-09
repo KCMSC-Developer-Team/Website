@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "lenis/dist/lenis.css";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/noto-serif-bengali";
+import { SmoothScroll } from "@/components/motion/SmoothScroll";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://kcmsc.edu.bd"),
@@ -31,7 +33,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <SmoothScroll />
+        {children}
+      </body>
     </html>
   );
 }
