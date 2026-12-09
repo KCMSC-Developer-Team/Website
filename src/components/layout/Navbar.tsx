@@ -71,8 +71,10 @@ export function Navbar({ locale }: { locale: Locale }) {
   const [open, setOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const [showTopbar, setShowTopbar] = useState(true);
-  const [topbarHidden, setTopbarHidden] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
+  const lastScrollY = useRef(0);
+  const scrollDirection = useRef<"up" | "down" | null>(null);
+  const directionDistance = useRef(0);
   const text = (en: string, bn: string) => (locale === "bn" ? bn : en);
   const currentRoute = pathname.split("/").slice(2).join("/");
 
@@ -346,24 +348,45 @@ export function Navbar({ locale }: { locale: Locale }) {
   ];
 
   useEffect(() => {
+    let frame = 0;
     const updateScrollControls = () => {
-      setShowTopbar(window.scrollY <= 8);
-      setShowBackToTop(window.scrollY > 320);
+      frame = 0;
+      const currentY = Math.max(0, window.scrollY);
+      const delta = currentY - lastScrollY.current;
+
+      if (currentY <= 8) {
+        scrollDirection.current = null;
+        directionDistance.current = 0;
+        setShowTopbar(true);
+      } else if (Math.abs(delta) >= 1) {
+        const nextDirection = delta > 0 ? "down" : "up";
+        if (nextDirection !== scrollDirection.current) {
+          scrollDirection.current = nextDirection;
+          directionDistance.current = 0;
+        }
+        directionDistance.current += Math.abs(delta);
+        if (directionDistance.current >= 14) {
+          setShowTopbar(nextDirection === "up");
+          directionDistance.current = 0;
+        }
+      }
+
+      lastScrollY.current = currentY;
+      setShowBackToTop(currentY > 320);
+    };
+    const initialY = Math.max(0, window.scrollY);
+    lastScrollY.current = initialY;
+    setShowTopbar(initialY <= 8);
+    const scheduleUpdate = () => {
+      if (!frame) frame = requestAnimationFrame(updateScrollControls);
     };
     updateScrollControls();
-    window.addEventListener("scroll", updateScrollControls, { passive: true });
-    return () => window.removeEventListener("scroll", updateScrollControls);
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", scheduleUpdate);
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, []);
-
-  useEffect(() => {
-    if (showTopbar) {
-      setTopbarHidden(false);
-      return;
-    }
-
-    const timer = window.setTimeout(() => setTopbarHidden(true), 300);
-    return () => window.clearTimeout(timer);
-  }, [showTopbar]);
 
   useEffect(() => {
     const close = (event: KeyboardEvent) => {
@@ -404,80 +427,78 @@ export function Navbar({ locale }: { locale: Locale }) {
     <>
       <header
         ref={headerRef}
-        className={`kc-site-header sticky top-0 z-50 border-b backdrop-blur transition-[background-color,border-color] duration-500 ease-in-out ${
-          topbarHidden
+        className={`kc-site-header sticky top-0 z-50 border-b backdrop-blur transition-[background-color,border-color] duration-[360ms] ease-in-out ${
+          !showTopbar
             ? "is-topbar-hidden border-white/10 bg-[#176b45]"
             : "border-[#d9d8cf] bg-[#fffdf8]/95"
         }`}
       >
         <div
-          className={`kc-topbar overflow-hidden bg-[#176b45] text-white transition-[max-height,opacity,transform] duration-300 ease-in-out ${
-            showTopbar
-              ? "max-h-[100px] translate-y-0 opacity-100"
-              : "max-h-0 -translate-y-full opacity-0"
-          }`}
+          className={`kc-topbar overflow-hidden bg-[#176b45] text-white ${showTopbar ? "" : "is-hidden"}`}
           aria-hidden={!showTopbar}
         >
-          <div className="mx-auto flex min-h-[38px] w-full max-w-[1280px] flex-wrap items-center justify-between gap-x-5 gap-y-1 px-3 py-2 text-[12px] leading-4 sm:px-6 sm:text-[12px] lg:px-10">
-            <div className="flex flex-nowrap items-center gap-x-3 whitespace-nowrap text-[10px] text-white/90 sm:gap-x-4 sm:text-[11px] lg:gap-x-3 lg:text-[12px]">
-              <span>
-                <strong className="font-semibold text-white">EIIN</strong>{" "}
-                137368
-              </span>
-              <span>
-                <strong className="font-semibold text-white">
-                  <span className="hidden sm:inline">School Code</span>
-                  <span className="sm:hidden">School</span>
-                </strong>{" "}
-                1417
-              </span>
-              <span>
-                <strong className="font-semibold text-white">
-                  <span className="hidden sm:inline">College Code</span>
-                  <span className="sm:hidden">College</span>
-                </strong>{" "}
-                1290
-              </span>
+          <div className="kc-topbar-content">
+            <div className="mx-auto flex min-h-[38px] w-full max-w-[1280px] flex-wrap items-center justify-between gap-x-5 gap-y-1 px-3 py-2 text-[12px] leading-4 sm:px-6 sm:text-[12px] lg:px-10">
+              <div className="flex flex-nowrap items-center gap-x-3 whitespace-nowrap text-[10px] text-white/90 sm:gap-x-4 sm:text-[11px] lg:gap-x-3 lg:text-[12px]">
+                <span>
+                  <strong className="font-semibold text-white">EIIN</strong>{" "}
+                  137368
+                </span>
+                <span>
+                  <strong className="font-semibold text-white">
+                    <span className="hidden sm:inline">School Code</span>
+                    <span className="sm:hidden">School</span>
+                  </strong>{" "}
+                  1417
+                </span>
+                <span>
+                  <strong className="font-semibold text-white">
+                    <span className="hidden sm:inline">College Code</span>
+                    <span className="sm:hidden">College</span>
+                  </strong>{" "}
+                  1290
+                </span>
+              </div>
+              <nav
+                aria-label={text("Portal logins", "পোর্টাল লগইন")}
+                className="hidden flex-wrap items-center gap-x-4 gap-y-1 xl:flex"
+              >
+                <Link
+                  href="/admin/login"
+                  tabIndex={showTopbar ? 0 : -1}
+                  className="inline-flex items-center gap-1.5 font-semibold text-white transition hover:text-[#e5d8a7]"
+                >
+                  <PortalIcon name="admin" />
+                  {text("Admin Portal Login", "অ্যাডমিন পোর্টাল লগইন")}
+                </Link>
+
+                <Link
+                  href="https://ems.kcmsc.edu.bd"
+                  tabIndex={showTopbar ? 0 : -1}
+                  className="inline-flex items-center gap-1.5 font-semibold text-white transition hover:text-[#e5d8a7]"
+                >
+                  <PortalIcon name="users" />
+                  {text("EMS Login", "ই.এম.এস লগইন")}
+                </Link>
+
+                <Link
+                  href="/teacher/login"
+                  tabIndex={showTopbar ? 0 : -1}
+                  className="inline-flex items-center gap-1.5 font-semibold text-white transition hover:text-[#e5d8a7]"
+                >
+                  <PortalIcon name="faculty" />
+                  {text("Faculty Member Login", "শিক্ষক লগইন")}
+                </Link>
+                <Link
+                  href="/blogger/login"
+                  tabIndex={showTopbar ? 0 : -1}
+                  className="inline-flex items-center gap-1.5 font-semibold text-white transition hover:text-[#e5d8a7]"
+                >
+                  <PortalIcon name="writer" />
+                  {text("Writer Login", "লেখক লগইন")}
+                </Link>
+              </nav>
             </div>
-            <nav
-              aria-label={text("Portal logins", "পোর্টাল লগইন")}
-              className="hidden flex-wrap items-center gap-x-4 gap-y-1 xl:flex"
-            >
-              <Link
-                href="/admin/login"
-                tabIndex={showTopbar ? 0 : -1}
-                className="inline-flex items-center gap-1.5 font-semibold text-white transition hover:text-[#e5d8a7]"
-              >
-                <PortalIcon name="admin" />
-                {text("Admin Portal Login", "অ্যাডমিন পোর্টাল লগইন")}
-              </Link>
-
-              <Link
-                href="https://ems.kcmsc.edu.bd"
-                tabIndex={showTopbar ? 0 : -1}
-                className="inline-flex items-center gap-1.5 font-semibold text-white transition hover:text-[#e5d8a7]"
-              >
-                <PortalIcon name="users" />
-                {text("EMS Login", "ই.এম.এস লগইন")}
-              </Link>
-
-              <Link
-                href="/teacher/login"
-                tabIndex={showTopbar ? 0 : -1}
-                className="inline-flex items-center gap-1.5 font-semibold text-white transition hover:text-[#e5d8a7]"
-              >
-                <PortalIcon name="faculty" />
-                {text("Faculty Member Login", "শিক্ষক লগইন")}
-              </Link>
-              <Link
-                href="/blogger/login"
-                tabIndex={showTopbar ? 0 : -1}
-                className="inline-flex items-center gap-1.5 font-semibold text-white transition hover:text-[#e5d8a7]"
-              >
-                <PortalIcon name="writer" />
-                {text("Writer Login", "লেখক লগইন")}
-              </Link>
-            </nav>
           </div>
         </div>
         <div className="kc-navbar-inner mx-auto flex h-[60px] w-full max-w-[1280px] items-center px-3 sm:px-6 lg:h-[64px] lg:px-10">
