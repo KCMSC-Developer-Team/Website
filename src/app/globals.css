@@ -455,6 +455,13 @@ summary {
   border-color: rgba(255, 255, 255, 0.4);
   color: #fffdf8;
 }
+.kc-site-header.is-topbar-hidden .kc-navbar-search {
+  color: #fffdf8;
+}
+.kc-site-header.is-topbar-hidden .kc-navbar-search:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fffdf8;
+}
 .kc-site-header.is-topbar-hidden .kc-navbar-menu:hover {
   border-color: #fffdf8;
   color: #fffdf8;

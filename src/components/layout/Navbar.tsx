@@ -574,6 +574,27 @@ export function Navbar({ locale }: { locale: Locale }) {
           </nav>
 
           <div className="kc-navbar-actions ml-auto flex shrink-0 items-center gap-1.5 xl:ml-4 xl:gap-2">
+            <Link
+              href={`/${locale}/search`}
+              aria-label={text("Search website", "ওয়েবসাইটে খুঁজুন")}
+              title={text("Search website", "ওয়েবসাইটে খুঁজুন")}
+              className="kc-navbar-search grid h-9 w-9 shrink-0 place-items-center rounded-full text-[#3f4741] transition hover:bg-[#e9e5da] hover:text-[#176b45] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176b45]"
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-4-4" />
+              </svg>
+            </Link>
             <LanguageSwitcher current={locale} />
             <button
               type="button"
