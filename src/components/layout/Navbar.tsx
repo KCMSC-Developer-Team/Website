@@ -419,27 +419,29 @@ export function Navbar({ locale }: { locale: Locale }) {
           aria-hidden={!showTopbar}
         >
           <div className="mx-auto flex min-h-[38px] w-full max-w-[1280px] flex-wrap items-center justify-between gap-x-5 gap-y-1 px-3 py-2 text-[12px] leading-4 sm:px-6 sm:text-[12px] lg:px-10">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-white/90">
+            <div className="flex flex-nowrap items-center gap-x-3 whitespace-nowrap text-[10px] text-white/90 sm:gap-x-4 sm:text-[11px] lg:gap-x-3 lg:text-[12px]">
               <span>
                 <strong className="font-semibold text-white">EIIN</strong>{" "}
                 137368
               </span>
               <span>
                 <strong className="font-semibold text-white">
-                  School Code
+                  <span className="hidden sm:inline">School Code</span>
+                  <span className="sm:hidden">School</span>
                 </strong>{" "}
                 1417
               </span>
               <span>
                 <strong className="font-semibold text-white">
-                  College Code
+                  <span className="hidden sm:inline">College Code</span>
+                  <span className="sm:hidden">College</span>
                 </strong>{" "}
                 1290
               </span>
             </div>
             <nav
               aria-label={text("Portal logins", "পোর্টাল লগইন")}
-              className="flex flex-wrap items-center gap-x-4 gap-y-1"
+              className="hidden flex-wrap items-center gap-x-4 gap-y-1 xl:flex"
             >
               <Link
                 href="/admin/login"
@@ -500,7 +502,7 @@ export function Navbar({ locale }: { locale: Locale }) {
           </Link>
 
           <nav
-            className="ml-auto hidden h-full items-center gap-0 lg:flex"
+            className="ml-auto hidden h-full items-center gap-0 xl:flex"
             aria-label="Primary navigation"
           >
             {groups.map((group) => {
@@ -571,14 +573,14 @@ export function Navbar({ locale }: { locale: Locale }) {
             </a>
           </nav>
 
-          <div className="kc-navbar-actions ml-auto flex shrink-0 items-center gap-1.5 sm:ml-4 sm:gap-2">
+          <div className="kc-navbar-actions ml-auto flex shrink-0 items-center gap-1.5 xl:ml-4 xl:gap-2">
             <LanguageSwitcher current={locale} />
             <button
               type="button"
               aria-expanded={open}
               aria-controls="site-menu"
               onClick={() => setOpen((value) => !value)}
-              className="kc-navbar-menu rounded-full border border-[#d9d8cf] px-3 py-2 text-[12px] font-medium uppercase tracking-[.08em] text-[#3f4741] transition hover:border-[#176b45] hover:text-[#176b45] lg:hidden sm:px-4"
+              className="kc-navbar-menu rounded-full border border-[#d9d8cf] px-3 py-2 text-[12px] font-medium uppercase tracking-[.08em] text-[#3f4741] transition hover:border-[#176b45] hover:text-[#176b45] xl:hidden sm:px-4"
             >
               {open ? text("Close", "বন্ধ") : text("Menu", "মেনু")}
             </button>
@@ -689,7 +691,7 @@ export function Navbar({ locale }: { locale: Locale }) {
       {open && (
         <div
           id="site-menu"
-          className="fixed inset-0 z-40 bg-[#242824]/15 backdrop-blur-[2px] lg:hidden"
+          className="fixed inset-0 z-40 bg-[#242824]/15 backdrop-blur-[2px] xl:hidden"
           onMouseDown={closeMobile}
         >
           <div
@@ -711,6 +713,48 @@ export function Navbar({ locale }: { locale: Locale }) {
               >
                 ×
               </button>
+            </div>
+            <div className="mt-6 border-b border-[#d9d8cf] pb-5">
+              <p className="kc-classic-kicker">
+                {text("Portal logins", "পোর্টাল লগইন")}
+              </p>
+              <nav
+                aria-label={text("Portal logins", "পোর্টাল লগইন")}
+                className="mt-3 grid gap-2"
+              >
+                <Link
+                  href="/admin/login"
+                  onClick={closeMobile}
+                  className="flex min-h-11 items-center gap-3 rounded-lg border border-[#d9d8cf] bg-white px-4 py-3 text-sm font-medium text-[#176b45] transition-colors hover:border-[#176b45]"
+                >
+                  <PortalIcon name="admin" />
+                  {text("Admin Portal Login", "অ্যাডমিন পোর্টাল লগইন")}
+                </Link>
+                <Link
+                  href="https://ems.kcmsc.edu.bd"
+                  onClick={closeMobile}
+                  className="flex min-h-11 items-center gap-3 rounded-lg border border-[#d9d8cf] bg-white px-4 py-3 text-sm font-medium text-[#176b45] transition-colors hover:border-[#176b45]"
+                >
+                  <PortalIcon name="users" />
+                  {text("EMS Login", "ই.এম.এস লগইন")}
+                </Link>
+                <Link
+                  href="/teacher/login"
+                  onClick={closeMobile}
+                  className="flex min-h-11 items-center gap-3 rounded-lg border border-[#d9d8cf] bg-white px-4 py-3 text-sm font-medium text-[#176b45] transition-colors hover:border-[#176b45]"
+                >
+                  <PortalIcon name="faculty" />
+                  {text("Faculty Member Login", "শিক্ষক লগইন")}
+                </Link>
+                <Link
+                  href="/blogger/login"
+                  onClick={closeMobile}
+                  className="flex min-h-11 items-center gap-3 rounded-lg border border-[#d9d8cf] bg-white px-4 py-3 text-sm font-medium text-[#176b45] transition-colors hover:border-[#176b45]"
+                >
+                  <PortalIcon name="writer" />
+                  {text("Writer Login", "লেখক লগইন")}
+                </Link>
+              </nav>
             </div>
             <div className="mt-7">
               <p className="kc-classic-kicker">
