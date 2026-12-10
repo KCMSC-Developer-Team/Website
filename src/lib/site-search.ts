@@ -183,6 +183,19 @@ const staticPages: StaticPage[] = [
     href: "/contact",
   },
   {
+    title: {
+      en: "Submit an Anonymous Complaint",
+      bn: "নামবিহীন অভিযোগ দিন",
+    },
+    description: {
+      en: "Report harassment, misconduct, unfair treatment, or another concern privately for administrative review.",
+      bn: "হয়রানি, অনিয়ম, অবিচার বা অন্য কোনো উদ্বেগ গোপনে প্রশাসনিক পর্যালোচনার জন্য জানান।",
+    },
+    keywords:
+      "anonymous complaint report harassment misconduct discrimination safety concern teacher staff issue unfair treatment private reporting নামবিহীন অভিযোগ হয়রানি অনিয়ম বৈষম্য নিরাপত্তা শিক্ষক কর্মচারী",
+    href: "/complaints",
+  },
+  {
     title: { en: "Why choose KCMSC", bn: "কেন KCMSC" },
     description: {
       en: "The school’s learning approach, values and community.",

@@ -15,6 +15,7 @@ export function ComplaintSubmissionForm({ locale }: { locale: "en" | "bn" }) {
   const [error, setError] = useState("");
   const [referenceId, setReferenceId] = useState("");
   const [fileError, setFileError] = useState("");
+  const [started, setStarted] = useState(false);
 
   const isBangla = locale === "bn";
 
@@ -103,6 +104,54 @@ export function ComplaintSubmissionForm({ locale }: { locale: "en" | "bn" }) {
           className="mt-6 rounded-lg border border-[#176b45] px-4 py-2 text-sm font-semibold text-[#176b45]"
         >
           Submit another complaint
+        </button>
+      </section>
+    );
+  }
+
+  if (!started) {
+    return (
+      <section className="space-y-6" aria-labelledby="complaint-terms-heading">
+        <div className="rounded-xl border border-[#d9d8cf] bg-[#f7f5ef] p-5 sm:p-6">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#176b45]">
+            Review before continuing
+          </p>
+          <h2 id="complaint-terms-heading" className="mt-2 font-heading text-2xl text-[#124c36]">
+            Reporting Rules and Terms
+          </h2>
+          <ul className="mt-4 list-disc space-y-3 pl-5 text-sm leading-7 text-[#59615b]">
+            <li>Describe what happened clearly, factually, and in your own words.</li>
+            <li>Include the date, location, and relevant roles when you know them.</li>
+            <li>Clearly distinguish your personal experience from information you heard from others.</li>
+            <li>Do not include unsupported accusations, insults, offensive language, or unnecessary personal information.</li>
+            <li>Formal language and supporting evidence are not required.</li>
+            <li>Do not submit a complaint on behalf of someone else without clearly stating that fact.</li>
+          </ul>
+        </div>
+
+        <div className="rounded-xl border border-[#e2d7b6] bg-[#fffaf0] p-5 sm:p-6">
+          <h3 className="font-heading text-xl text-[#684e16]">Privacy and submission terms</h3>
+          <p className="mt-3 text-sm leading-7 text-[#6b6047]">
+            This form does not request your name, phone number, email address,
+            account identity, student ID, or registration ID. Complaint records
+            are available only to authorized administrators. Standard hosting and
+            security systems may process technical request data to protect the
+            service, but that data is not added to the complaint record. Absolute
+            anonymity cannot be guaranteed across every external network or device.
+          </p>
+          <p className="mt-3 text-sm leading-7 text-[#6b6047]">
+            By continuing, you confirm that the information you provide is accurate
+            to the best of your knowledge and that you will avoid unnecessary
+            personal information.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setStarted(true)}
+          className="min-h-12 rounded-lg bg-[#176b45] px-6 py-3 text-sm font-semibold text-white"
+        >
+          I Understand — Start Anonymous Complaint
         </button>
       </section>
     );

@@ -69,6 +69,11 @@ const copy = {
     admissionBody: "Find admission information, notices and contact details in one place.",
     admissionLink: "Admissions",
     contactLink: "Contact",
+    complaintKicker: "CONFIDENTIAL REPORTING",
+    complaintTitle: "Need to raise a concern privately?",
+    complaintBody:
+      "Submit an anonymous complaint for administrative review without providing your name, email, phone number, account, or student ID.",
+    complaintLink: "Submit an anonymous complaint",
     alumniKicker: "ALUMNI",
     alumniTitle: "A few words from former students.",
     alumniLink: "Meet our alumni",
@@ -129,6 +134,11 @@ const copy = {
     admissionBody: "ভর্তি, নোটিশ ও যোগাযোগের তথ্য সহজে খুঁজে নিন।",
     admissionLink: "ভর্তি",
     contactLink: "যোগাযোগ",
+    complaintKicker: "গোপনীয় অভিযোগ",
+    complaintTitle: "গোপনে কোনো উদ্বেগ জানাতে চান?",
+    complaintBody:
+      "নাম, ইমেইল, ফোন নম্বর, অ্যাকাউন্ট বা শিক্ষার্থী আইডি না দিয়েও প্রশাসনিক পর্যালোচনার জন্য নামবিহীন অভিযোগ দিন।",
+    complaintLink: "নামবিহীন অভিযোগ দিন",
     alumniKicker: "প্রাক্তন শিক্ষার্থী",
     alumniTitle: "প্রাক্তন শিক্ষার্থীদের কিছু কথা।",
     alumniLink: "প্রাক্তন শিক্ষার্থীদের দেখুন",
@@ -510,6 +520,32 @@ export function LandingExperience({
           </div>
         </section>
       )}
+
+      {/* ───────── Confidential complaint quick access ───────── */}
+      <section className="bg-[#fffdf8] py-12 sm:py-14">
+        <div className="mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-10">
+          <Reveal>
+            <div className="grid gap-6 rounded-[28px] border border-[#c9d9ce] bg-[#edf6f0] p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center lg:p-10">
+              <div className="max-w-3xl">
+                <p className="kc-classic-kicker">{t.complaintKicker}</p>
+                <h2 className="mt-3 font-heading text-[clamp(2rem,3.5vw,3rem)] font-normal leading-tight tracking-[-.03em] text-[#124c36]">
+                  {t.complaintTitle}
+                </h2>
+                <p className="mt-4 max-w-2xl text-sm leading-7 text-[#59615b] sm:text-base">
+                  {t.complaintBody}
+                </p>
+              </div>
+              <Link
+                href={`/${locale}/complaints`}
+                className="kc-classic-button kc-classic-button-primary w-full sm:w-auto"
+              >
+                {t.complaintLink}
+                <span aria-hidden="true" className="ml-2">↗</span>
+              </Link>
+            </div>
+          </Reveal>
+        </div>
+      </section>
 
       {/* ───────── Admissions call to action ───────── */}
       <section className="kc-admissions-band relative overflow-hidden py-14 sm:py-16 lg:py-20">

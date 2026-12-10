@@ -40,10 +40,10 @@ export default async function ComplaintPage({
       <section className="mx-auto max-w-content px-6 py-12 sm:py-16">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="rounded-xl border border-[#d9d8cf] bg-[#fffdf8] p-5 sm:p-8">
-            <h2 className="font-heading text-2xl text-[#124c36]">Complaint details</h2>
+            <h2 className="font-heading text-2xl text-[#124c36]">Complaint Form</h2>
             <p className="mt-2 text-sm leading-6 text-[#69716b]">
-              Fields marked with an asterisk are required. You may leave optional
-              fields blank if you do not know the information.
+              Review the reporting rules and terms first. The complaint form will
+              open only after you choose to continue.
             </p>
             <div className="mt-7">
               <ComplaintSubmissionForm locale={locale} />
