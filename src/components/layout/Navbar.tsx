@@ -343,6 +343,14 @@ export function Navbar({ locale }: { locale: Locale }) {
             "যোগাযোগের তথ্য ও বিদ্যালয়ে পৌঁছানোর উপায়।",
           ),
         },
+        {
+          href: "complaints",
+          label: text("Submit an Anonymous Complaint", "নামবিহীন অভিযোগ দিন"),
+          description: text(
+            "Report a concern privately for administrative review.",
+            "প্রশাসনিক পর্যালোচনার জন্য গোপনে অভিযোগ জানান।",
+          ),
+        },
       ],
     },
   ];

@@ -8,21 +8,23 @@ datasource db {
 }
 
 model User {
-  id                   String                 @id @default(cuid())
-  email                String                 @unique
-  name                 String
-  passwordHash         String
-  role                 Role
-  createdAt            DateTime               @default(now())
-  updatedAt            DateTime               @updatedAt
-  invitationsIssued    AccountInvitation[]    @relation("InvitationIssuedBy")
-  assignedApplications AdmissionApplication[] @relation("AssignedOfficer")
-  reviews              AdmissionReview[]
-  bloggerProfile       BloggerProfile?
-  teacherProfile       TeacherProfile?
-  reviewedBlogApplications BlogApplication[] @relation("BlogApplicationReviewer")
-  reviewedNameChanges  BloggerNameChange[] @relation("NameChangeReviewer")
-  auditLogs            AuditLog[]
+  id                       String                 @id @default(cuid())
+  email                    String                 @unique
+  name                     String
+  passwordHash             String
+  role                     Role
+  createdAt                DateTime               @default(now())
+  updatedAt                DateTime               @updatedAt
+  invitationsIssued        AccountInvitation[]    @relation("InvitationIssuedBy")
+  assignedApplications     AdmissionApplication[] @relation("AssignedOfficer")
+  reviews                  AdmissionReview[]
+  bloggerProfile           BloggerProfile?
+  teacherProfile           TeacherProfile?
+  reviewedBlogApplications BlogApplication[]      @relation("BlogApplicationReviewer")
+  reviewedNameChanges      BloggerNameChange[]    @relation("NameChangeReviewer")
+  auditLogs                AuditLog[]
+  complaintNotes           ComplaintNote[]
+  complaintActivities      ComplaintActivity[]
 }
 
 model AccountInvitation {
@@ -53,23 +55,23 @@ model Notice {
 }
 
 model Event {
-  id             String   @id @default(cuid())
-  titleEn        String
-  titleBn        String
-  summaryEn      String
-  summaryBn      String
-  descriptionEn  String   @db.Text
-  descriptionBn  String   @db.Text
-  coverImage     String?  @db.Text
-  photoUrls      String?  @db.Text
-  venueEn        String?
-  venueBn        String?
-  startAt        DateTime
-  endAt          DateTime?
-  isPublished    Boolean  @default(false)
-  isFeatured     Boolean  @default(false)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  id            String    @id @default(cuid())
+  titleEn       String
+  titleBn       String
+  summaryEn     String
+  summaryBn     String
+  descriptionEn String    @db.Text
+  descriptionBn String    @db.Text
+  coverImage    String?   @db.Text
+  photoUrls     String?   @db.Text
+  venueEn       String?
+  venueBn       String?
+  startAt       DateTime
+  endAt         DateTime?
+  isPublished   Boolean   @default(false)
+  isFeatured    Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
   @@index([isPublished, startAt])
 }
@@ -273,7 +275,6 @@ enum ApplicationStatus {
   FINAL_DECISION
 }
 
-
 model HelpArticle {
   id          String   @id @default(cuid())
   slug        String   @unique
@@ -292,7 +293,6 @@ model HelpArticle {
   @@index([isPublished, sortOrder])
   @@index([categoryEn])
 }
-
 
 enum BloggerType {
   STUDENT
@@ -318,108 +318,110 @@ enum BloggerNameChangeStatus {
 }
 
 model BlogApplication {
-  id                    String @id @default(cuid())
-  type                  BloggerType
-  status                BlogApplicationStatus @default(PENDING)
-  fullName              String
-  email                 String
-  schoolId              String
-  phone                 String?
-  className             String?
-  section               String?
-  rollNumber            String?
-  guardianName          String?
-  guardianRelationship  String?
-  guardianPhone         String?
-  formTeacher           String?
-  subject               String?
-  reviewedById          String?
-  reviewer              User? @relation("BlogApplicationReviewer", fields: [reviewedById], references: [id])
-  reviewNote            String? @db.Text
-  createdAt             DateTime @default(now())
-  updatedAt             DateTime @updatedAt
+  id                   String                @id @default(cuid())
+  type                 BloggerType
+  status               BlogApplicationStatus @default(PENDING)
+  fullName             String
+  email                String
+  schoolId             String
+  phone                String?
+  className            String?
+  section              String?
+  rollNumber           String?
+  guardianName         String?
+  guardianRelationship String?
+  guardianPhone        String?
+  formTeacher          String?
+  subject              String?
+  reviewedById         String?
+  reviewer             User?                 @relation("BlogApplicationReviewer", fields: [reviewedById], references: [id])
+  reviewNote           String?               @db.Text
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+
   @@index([status, createdAt])
   @@index([schoolId, type])
 }
 
 model BloggerProfile {
-  id             String @id @default(cuid())
-  userId         String @unique
-  type           BloggerType
-  schoolId       String @unique
-  phone          String?
-  className      String?
-  section        String?
-  rollNumber     String?
-  guardianName   String?
+  id                   String              @id @default(cuid())
+  userId               String              @unique
+  type                 BloggerType
+  schoolId             String              @unique
+  phone                String?
+  className            String?
+  section              String?
+  rollNumber           String?
+  guardianName         String?
   guardianRelationship String?
-  guardianPhone  String?
-  formTeacher    String?
-  subject        String?
-  displayName    String
-  photoUrl       String?
-  user            User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  articles        BlogArticle[]
-  nameChanges     BloggerNameChange[]
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  guardianPhone        String?
+  formTeacher          String?
+  subject              String?
+  displayName          String
+  photoUrl             String?
+  user                 User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  articles             BlogArticle[]
+  nameChanges          BloggerNameChange[]
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
 }
 
 model BlogArticle {
-  id             String @id @default(cuid())
-  authorId       String
-  title          String
-  slug           String @unique
-  excerpt        String? @db.Text
-  content        String @db.Text
-  featuredImage  String? @db.Text
-  status         BlogArticleStatus @default(DRAFT)
-  publishedAt    DateTime?
-  viewCount      Int @default(0)
-  author         BloggerProfile @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  id            String            @id @default(cuid())
+  authorId      String
+  title         String
+  slug          String            @unique
+  excerpt       String?           @db.Text
+  content       String            @db.Text
+  featuredImage String?           @db.Text
+  status        BlogArticleStatus @default(DRAFT)
+  publishedAt   DateTime?
+  viewCount     Int               @default(0)
+  author        BloggerProfile    @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
   @@index([status, publishedAt])
   @@index([authorId, status])
 }
 
 model BloggerNameChange {
-  id           String @id @default(cuid())
-  profileId    String
+  id            String                  @id @default(cuid())
+  profileId     String
   requestedName String
-  status       BloggerNameChangeStatus @default(PENDING)
-  reviewedById String?
-  reviewNote   String? @db.Text
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-  profile      BloggerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
-  reviewer     User? @relation("NameChangeReviewer", fields: [reviewedById], references: [id])
+  status        BloggerNameChangeStatus @default(PENDING)
+  reviewedById  String?
+  reviewNote    String?                 @db.Text
+  createdAt     DateTime                @default(now())
+  updatedAt     DateTime                @updatedAt
+  profile       BloggerProfile          @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  reviewer      User?                   @relation("NameChangeReviewer", fields: [reviewedById], references: [id])
+
   @@index([status, createdAt])
 }
 
-
 model TeacherProfile {
-  id                String   @id @default(cuid())
-  userId            String   @unique
-  staffId           String   @unique
-  name              String
-  designation       String
-  wing              String   @default("Unassigned")
-  subjects          String[] @default([])
-  photoUrl          String?
-  highestDegree     String?
-  university        String?
-  qualifications    String?  @db.Text
-  quote             String?  @db.Text
-  biography         String?  @db.Text
-  studentMessage    String?  @db.Text
-  isPublished       Boolean  @default(false)
-  isActive          Boolean  @default(true)
-  mustChangePassword Boolean @default(true)
-  sortOrder         Int      @default(0)
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
-  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  staffId            String   @unique
+  name               String
+  designation        String
+  wing               String   @default("Unassigned")
+  subjects           String[] @default([])
+  photoUrl           String?
+  highestDegree      String?
+  university         String?
+  qualifications     String?  @db.Text
+  quote              String?  @db.Text
+  biography          String?  @db.Text
+  studentMessage     String?  @db.Text
+  isPublished        Boolean  @default(false)
+  isActive           Boolean  @default(true)
+  mustChangePassword Boolean  @default(true)
+  sortOrder          Int      @default(0)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([wing, designation])
   @@index([isPublished, isActive])
@@ -470,4 +472,107 @@ model SitePopup {
   ctaLabelBn String?
   ctaUrl     String?
   updatedAt  DateTime @updatedAt
+}
+
+enum ComplaintCategory {
+  HARASSMENT
+  TEACHER_RELATED
+  STAFF_RELATED
+  MISCONDUCT
+  DISCRIMINATION
+  ACADEMIC_ISSUE
+  SERVICE_RELATED
+  ADMINISTRATIVE_ISSUE
+  SAFETY_CONCERN
+  OTHER
+}
+
+enum ComplaintStatus {
+  NEW
+  UNDER_REVIEW
+  INVESTIGATING
+  RESOLVED
+  DISMISSED
+}
+
+enum ComplaintPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum ComplaintActivityType {
+  STATUS_CHANGED
+  PRIORITY_CHANGED
+  NOTE_ADDED
+  ARCHIVED
+  RESTORED
+  RESOLUTION_UPDATED
+}
+
+model Complaint {
+  id                 String                @id @default(cuid())
+  referenceId        String                @unique
+  category           ComplaintCategory
+  subject            String
+  description        String                @db.Text
+  locationDepartment String?
+  incidentAt         DateTime?
+  involvedPeople     String?               @db.Text
+  additionalInfo     String?               @db.Text
+  status             ComplaintStatus       @default(NEW)
+  priority           ComplaintPriority     @default(NORMAL)
+  isArchived         Boolean               @default(false)
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+  attachments        ComplaintAttachment[]
+  notes              ComplaintNote[]
+  activities         ComplaintActivity[]
+
+  @@index([status, createdAt])
+  @@index([priority, createdAt])
+  @@index([category, createdAt])
+  @@index([isArchived, createdAt])
+  @@index([incidentAt])
+}
+
+model ComplaintAttachment {
+  id           String    @id @default(cuid())
+  complaintId  String
+  originalName String
+  storedName   String    @unique
+  mimeType     String
+  sizeBytes    Int
+  createdAt    DateTime  @default(now())
+  complaint    Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+
+  @@index([complaintId])
+}
+
+model ComplaintNote {
+  id          String    @id @default(cuid())
+  complaintId String
+  authorId    String
+  body        String    @db.Text
+  createdAt   DateTime  @default(now())
+  complaint   Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  author      User      @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([complaintId, createdAt])
+  @@index([authorId])
+}
+
+model ComplaintActivity {
+  id          String                @id @default(cuid())
+  complaintId String
+  actorId     String
+  type        ComplaintActivityType
+  details     Json
+  createdAt   DateTime              @default(now())
+  complaint   Complaint             @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  actor       User                  @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([complaintId, createdAt])
+  @@index([actorId])
 }

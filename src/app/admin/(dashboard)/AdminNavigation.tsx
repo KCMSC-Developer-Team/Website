@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   FiAward,
   FiBell,
@@ -17,6 +17,7 @@ import {
   FiMaximize2,
   FiMenu,
   FiMessageSquare,
+  FiShield,
   FiSettings,
   FiUsers,
   FiUserCheck,
@@ -27,7 +28,10 @@ import { SignOutButton } from "./SignOutButton";
 const NAV_GROUPS = [
   {
     label: "Overview",
-    items: [{ href: "/admin", label: "Dashboard", icon: FiGrid }],
+    items: [
+      { href: "/admin", label: "Dashboard", icon: FiGrid },
+      { href: "/admin/complaints", label: "Complaints & Reports", icon: FiShield },
+    ],
   },
   {
     label: "Content management",
@@ -71,13 +75,45 @@ function isActive(pathname: string, href: string) {
     : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function AdminNavigation({ email }: { email: string }) {
+export function AdminNavigation({
+  email,
+  initialNewComplaintCount,
+}: {
+  email: string;
+  initialNewComplaintCount: number;
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [newComplaintCount, setNewComplaintCount] = useState(initialNewComplaintCount);
   const activeItem =
     NAV_GROUPS.flatMap((group) => group.items).find((item) =>
       isActive(pathname, item.href),
     ) ?? NAV_GROUPS[0]!.items[0]!;
+
+  useEffect(() => {
+    let active = true;
+    const refreshCount = async () => {
+      try {
+        const response = await fetch("/api/admin/complaints/count", {
+          cache: "no-store",
+        });
+        if (!response.ok) return;
+        const result = (await response.json()) as { count?: number };
+        if (active && typeof result.count === "number") setNewComplaintCount(result.count);
+      } catch {
+        // Keep the last successful count when a polling request fails.
+      }
+    };
+    refreshCount();
+    const interval = window.setInterval(refreshCount, 15_000);
+    const handleFocus = () => refreshCount();
+    window.addEventListener("focus", handleFocus);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+      window.removeEventListener("focus", handleFocus);
+    };
+  }, []);
 
   const sidebar = (
     <div className="admin-sidebar-inner">
@@ -116,6 +152,11 @@ export function AdminNavigation({ email }: { email: string }) {
                   >
                     <Icon aria-hidden="true" />
                     <span>{item.label}</span>
+                    {item.href === "/admin/complaints" && newComplaintCount > 0 ? (
+                      <span className="admin-nav-badge" aria-label={`${newComplaintCount} new complaints`}>
+                        {newComplaintCount} NEW
+                      </span>
+                    ) : null}
                     {active ? <FiChevronRight aria-hidden="true" className="admin-nav-current" /> : null}
                   </Link>
                 );

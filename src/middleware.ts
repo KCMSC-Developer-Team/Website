@@ -111,6 +111,7 @@ export async function middleware(request: NextRequest) {
       "/admin/events",
       "/admin/galleries",
       "/admin/site-popup",
+      "/admin/complaints",
     ];
 
     if (
