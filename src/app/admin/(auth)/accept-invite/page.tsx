@@ -6,8 +6,15 @@ import {
 import { AcceptInviteForm } from "./AcceptInviteForm";
 import { acceptInviteAction } from "./actions";
 import { AuthShell } from "@/components/auth/AuthShell";
+import { adminPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { referrer: "no-referrer" };
+export const metadata: Metadata = {
+  ...adminPageMetadata(
+    "Accept Administrator Invitation | KCMSC Admin",
+    "Accept a KCMSC administrator invitation.",
+  ),
+  referrer: "no-referrer",
+};
 
 const ERROR_MESSAGES: Record<string, string> = {
   missing_fields: "Please fill in every field.",

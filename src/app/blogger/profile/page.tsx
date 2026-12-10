@@ -1,3 +1,4 @@
+import { adminPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
@@ -5,6 +6,8 @@ import { FiArrowLeft, FiLock, FiUser } from "react-icons/fi";
 import { authOptions } from "@/lib/auth-options";
 import { prisma } from "@/lib/db";
 import PasswordForm from "./PasswordForm";
+
+export const metadata = adminPageMetadata("Blogger Profile | KCMSC Admin", "Manage the signed-in blogger profile.");
 
 export const dynamic = "force-dynamic";
 

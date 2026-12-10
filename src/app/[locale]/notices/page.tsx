@@ -1,3 +1,4 @@
+import { publicPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { getDictionary, isLocale, type Locale } from "@/i18n/config";
@@ -6,6 +7,12 @@ import { prisma } from "@/lib/db";
 import { formatNoticeDate } from "@/lib/notice-format";
 import { getPublicUploadUrl } from "@/lib/notice-image-url";
 import { NoticeSubscribeForm } from "@/components/notices/NoticeSubscribeForm";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: rawLocale } = await params;
+  const locale = rawLocale === "bn" ? "bn" as const : "en" as const;
+  return publicPageMetadata({ locale, path: "notices", title: "Notices & News", titleBn: "নোটিশ ও সংবাদ", description: "Read official notices and latest news from KCMSC.", descriptionBn: "কেসিএমএসসির প্রাতিষ্ঠানিক নোটিশ ও সাম্প্রতিক সংবাদ পড়ুন।" });
+}
 
 export const dynamic = "force-dynamic";
 

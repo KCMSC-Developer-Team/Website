@@ -1,3 +1,4 @@
+import { publicPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
@@ -5,6 +6,23 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { prisma } from "@/lib/db";
 import { formatNoticeDate } from "@/lib/notice-format";
 import { getPublicUploadUrl } from "@/lib/notice-image-url";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string; id: string }> }) {
+  const { locale: rawLocale, id } = await params;
+  const locale = rawLocale === "bn" ? "bn" as const : "en" as const;
+  const notice = await prisma.notice.findFirst({
+    where: { id, isPublished: true },
+    select: { titleEn: true, titleBn: true, bodyEn: true, bodyBn: true },
+  });
+  return publicPageMetadata({
+    locale,
+    path: `notices/${id}`,
+    title: notice?.titleEn || "KCMSC Notice",
+    titleBn: notice?.titleBn || "কেসিএমএসসি নোটিশ",
+    description: (notice ? (locale === "bn" ? notice.bodyBn : notice.bodyEn) : "").slice(0, 160) || "Read official KCMSC notices and announcements.",
+    descriptionBn: (notice?.bodyBn || "").slice(0, 160) || "কেসিএমএসসির প্রাতিষ্ঠানিক নোটিশ ও ঘোষণা পড়ুন।",
+  });
+}
 
 export const dynamic = "force-dynamic";
 

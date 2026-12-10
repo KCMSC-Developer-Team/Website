@@ -1,8 +1,11 @@
+import { adminPageMetadata } from "@/lib/seo";
 import { requireAdmin } from "@/lib/session";
 import { prisma } from "@/lib/db";
 import { SITE_POPUP_ID } from "@/lib/site-popup";
 import { saveSitePopupAction } from "./actions";
 import { SitePopupForm } from "./SitePopupForm";
+
+export const metadata = adminPageMetadata("Site Pop-up | KCMSC Admin", "Manage the public site pop-up.");
 
 export const dynamic = "force-dynamic";
 

@@ -1,3 +1,4 @@
+import { adminPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
@@ -8,6 +9,8 @@ import { BloggerProfileMenu, BloggerSidebar } from "./DashboardNavigation";
 import { CountUp } from "@/components/motion/CountUp";
 import { Bar, Ring } from "@/components/motion/Charts";
 import { ScrollEffects } from "@/components/motion/ScrollEffects";
+
+export const metadata = adminPageMetadata("Blogger Dashboard | KCMSC Admin", "Manage KCMSC blog articles and profile.");
 
 export const dynamic = "force-dynamic";
 

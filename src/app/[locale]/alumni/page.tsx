@@ -1,9 +1,16 @@
+import { publicPageMetadata } from "@/lib/seo";
 
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { prisma } from "@/lib/db";
 import AlumniExperienceDialog from "./AlumniExperienceDialog";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: rawLocale } = await params;
+  const locale = rawLocale === "bn" ? "bn" as const : "en" as const;
+  return publicPageMetadata({ locale, path: "alumni", title: "Alumni", titleBn: "প্রাক্তন শিক্ষার্থী", description: "Read alumni stories and connect with the KCMSC alumni community.", descriptionBn: "প্রাক্তন শিক্ষার্থীদের গল্প ও কেসিএমএসসি কমিউনিটি সম্পর্কে জানুন।" });
+}
 
 export const dynamic = "force-dynamic";
 

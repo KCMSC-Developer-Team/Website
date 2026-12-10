@@ -1,8 +1,15 @@
+import { publicPageMetadata } from "@/lib/seo";
 
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { prisma } from "@/lib/db";
 import HelpCenterExplorer from "./HelpCenterExplorer";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: rawLocale } = await params;
+  const locale = rawLocale === "bn" ? "bn" as const : "en" as const;
+  return publicPageMetadata({ locale, path: "help", title: "Help Center", titleBn: "সহায়তা কেন্দ্র", description: "Find answers to common questions about KCMSC.", descriptionBn: "কেসিএমএসসি সম্পর্কে সাধারণ প্রশ্নের উত্তর দেখুন।" });
+}
 
 export const dynamic = "force-dynamic";
 

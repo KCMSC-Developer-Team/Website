@@ -1,6 +1,10 @@
+import { adminPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { deleteFacilityAction } from "./actions";
+import { ConfirmDeleteForm } from "@/components/admin/ConfirmDeleteForm";
+
+export const metadata = adminPageMetadata("Facilities | KCMSC Admin", "Manage campus facilities.");
 
 export default async function FacilitiesListPage() {
   const facilities = await prisma.facility.findMany({ orderBy: { createdAt: "desc" } });
@@ -33,12 +37,11 @@ export default async function FacilitiesListPage() {
                 <Link href={"/admin/facilities/" + f.id + "/edit"} className="text-sm text-primary hover:underline">
                   Edit
                 </Link>
-                <form action={deleteFacilityAction}>
-                  <input type="hidden" name="id" value={f.id} />
-                  <button type="submit" className="text-sm text-brick hover:underline">
-                    Delete
-                  </button>
-                </form>
+                <ConfirmDeleteForm
+                  action={deleteFacilityAction}
+                  id={f.id}
+                  message={`Delete the facility "${f.titleEn}"?`}
+                />
               </div>
             </li>
           ))}

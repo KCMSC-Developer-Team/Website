@@ -1,7 +1,14 @@
+import { publicPageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { prisma } from "@/lib/db";
 import TeachersDirectory from "./TeachersDirectory";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: rawLocale } = await params;
+  const locale = rawLocale === "bn" ? "bn" as const : "en" as const;
+  return publicPageMetadata({ locale, path: "teachers", title: "Teachers & Faculty", titleBn: "শিক্ষক ও faculty", description: "Meet the teachers and faculty members at KCMSC.", descriptionBn: "কেসিএমএসসির শিক্ষক ও শিক্ষকমণ্ডলী পরিচিতি।" });
+}
 
 export const dynamic = "force-dynamic";
 

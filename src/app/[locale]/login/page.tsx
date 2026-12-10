@@ -1,3 +1,4 @@
+import { publicPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { isLocale, type Locale } from "@/i18n/config";
 import { notFound } from "next/navigation";
@@ -31,6 +32,12 @@ const roles = [
     action: "Continue to writer login",
   },
 ];
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: rawLocale } = await params;
+  const locale = rawLocale === "bn" ? "bn" as const : "en" as const;
+  return publicPageMetadata({ locale, path: "login", title: "Portal Login", titleBn: "পোর্টাল লগইন", description: "Access KCMSC administrative and institutional portals.", descriptionBn: "কেসিএমএসসি প্রশাসনিক ও প্রাতিষ্ঠানিক পোর্টালে প্রবেশ করুন।" });
+}
 
 export default async function LoginPortalPage({ params }: { params: Promise<{ locale: string }> }) {
   if (!isLocale((await params).locale)) notFound();

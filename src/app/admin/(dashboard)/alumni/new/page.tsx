@@ -1,5 +1,8 @@
+import { adminPageMetadata } from "@/lib/seo";
 import { AlumniForm } from "../AlumniForm";
 import { createAlumniAction } from "../actions";
+
+export const metadata = adminPageMetadata("New Alumni Message | KCMSC Admin", "Create an alumni message.");
 
 export default function NewAlumniPage() {
   return (

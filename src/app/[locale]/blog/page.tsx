@@ -1,8 +1,15 @@
+import { publicPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { isLocale } from "@/i18n/config";
 import { notFound } from "next/navigation";
 import BloggerAvatar from "@/components/blog/BloggerAvatar";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: rawLocale } = await params;
+  const locale = rawLocale === "bn" ? "bn" as const : "en" as const;
+  return publicPageMetadata({ locale, path: "blog", title: "KCMSC Journal", titleBn: "কেসিএমএসসি জার্নাল", description: "Read articles and perspectives from KCMSC students and teachers.", descriptionBn: "কেসিএমএসসি শিক্ষার্থী ও শিক্ষকদের নিবন্ধ ও মতামত পড়ুন।" });
+}
 
 export const dynamic = "force-dynamic";
 

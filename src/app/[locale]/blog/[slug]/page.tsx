@@ -1,8 +1,26 @@
+import { publicPageMetadata } from "@/lib/seo";
 import sanitizeHtml from "sanitize-html";
 import { notFound } from "next/navigation";
 import BloggerAvatar from "@/components/blog/BloggerAvatar";
 import { isLocale } from "@/i18n/config";
 import { prisma } from "@/lib/db";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }) {
+  const { locale: rawLocale, slug } = await params;
+  const locale = rawLocale === "bn" ? "bn" as const : "en" as const;
+  const article = await prisma.blogArticle.findFirst({
+    where: { slug, status: "PUBLISHED" },
+    select: { title: true, excerpt: true },
+  });
+  return publicPageMetadata({
+    locale,
+    path: `blog/${slug}`,
+    title: article?.title || "KCMSC Journal Article",
+    titleBn: article?.title || "কেসিএমএসসি জার্নাল নিবন্ধ",
+    description: article?.excerpt || "Read stories, perspectives, and articles from the KCMSC community.",
+    descriptionBn: article?.excerpt || "কেসিএমএসসি কমিউনিটির গল্প, মতামত ও নিবন্ধ পড়ুন।",
+  });
+}
 
 export const dynamic = "force-dynamic";
 

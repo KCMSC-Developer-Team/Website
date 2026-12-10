@@ -1,11 +1,15 @@
+import { adminPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { deleteCareerAction } from "./actions";
+import { ConfirmDeleteForm } from "@/components/admin/ConfirmDeleteForm";
 
 function formatDate(date: Date | null) {
   if (!date) return "—";
   return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
+
+export const metadata = adminPageMetadata("Careers | KCMSC Admin", "Manage career vacancies.");
 
 export default async function CareersListPage() {
   const careers = await prisma.career.findMany({
@@ -96,12 +100,11 @@ export default async function CareersListPage() {
                   Edit
                 </Link>
 
-                <form action={deleteCareerAction}>
-                  <input type="hidden" name="id" value={career.id} />
-                  <button type="submit" className="text-sm text-brick hover:underline">
-                    Delete
-                  </button>
-                </form>
+                <ConfirmDeleteForm
+                  action={deleteCareerAction}
+                  id={career.id}
+                  message={`Delete the vacancy "${career.titleEn}"?`}
+                />
               </div>
             </section>
           ))}

@@ -1,7 +1,10 @@
+import { adminPageMetadata } from "@/lib/seo";
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { decideApplication, deleteBlogApplication } from "./actions";
 import { ConfirmDeleteForm } from "@/components/admin/ConfirmDeleteForm";
+
+export const metadata = adminPageMetadata("Blogger Applications | KCMSC Admin", "Review blogger applications.");
 
 export const dynamic="force-dynamic";
 export default async function BlogApplicationsPage({

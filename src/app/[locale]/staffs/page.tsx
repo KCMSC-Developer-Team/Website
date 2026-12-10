@@ -1,3 +1,4 @@
+import { publicPageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { Reveal } from "@/components/home/Reveal";
@@ -8,6 +9,12 @@ import { staffMembers } from "@/content/staff";
 type StaffPageProps = {
   params: Promise<{ locale: string }>;
 };
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: rawLocale } = await params;
+  const locale = rawLocale === "bn" ? "bn" as const : "en" as const;
+  return publicPageMetadata({ locale, path: "staffs", title: "Staff", titleBn: "কর্মচারী", description: "Meet the administrative and support staff at KCMSC.", descriptionBn: "কেসিএমএসসির প্রশাসনিক ও সহায়তাকারী কর্মচারীদের পরিচিতি।" });
+}
 
 export default async function StaffPage({ params }: StaffPageProps) {
   const { locale: rawLocale } = await params;

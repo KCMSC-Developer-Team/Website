@@ -1,3 +1,4 @@
+import { publicPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { isLocale, type Locale } from "@/i18n/config";
@@ -115,6 +116,12 @@ const copy = {
     contact: "যোগাযোগ",
   },
 } as const;
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: rawLocale } = await params;
+  const locale = rawLocale === "bn" ? "bn" as const : "en" as const;
+  return publicPageMetadata({ locale, path: "facilities", title: "Campus Facilities", titleBn: "ক্যাম্পাস সুবিধা", description: "Explore facilities and learning spaces at KCMSC.", descriptionBn: "কেসিএমএসসির সুবিধা ও শিক্ষার পরিবেশ দেখুন।" });
+}
 
 export default async function FacilitiesPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

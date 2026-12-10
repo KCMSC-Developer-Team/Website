@@ -1,3 +1,4 @@
+import { publicPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -41,6 +42,12 @@ async function getClubEntries(locale: Locale): Promise<ClubEntry[]> {
   } catch {
     return fallback;
   }
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: rawLocale } = await params;
+  const locale = rawLocale === "bn" ? "bn" as const : "en" as const;
+  return publicPageMetadata({ locale, path: "student-life", title: "Student Life", titleBn: "শিক্ষাজীবন", description: "Explore activities, clubs, events, and campus life at KCMSC.", descriptionBn: "কেসিএমএসসির কার্যক্রম, ক্লাব, অনুষ্ঠান ও ক্যাম্পাস জীবন জানুন।" });
 }
 
 export default async function StudentLifePage({ params }: { params: Promise<{ locale: string }> }) {

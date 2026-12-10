@@ -1,3 +1,4 @@
+import { publicPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
@@ -8,6 +9,12 @@ import { uniformContent, uniformPdfUrl } from "@/content/uniform";
 type UniformPageProps = {
   params: Promise<{ locale: string }>;
 };
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: rawLocale } = await params;
+  const locale = rawLocale === "bn" ? "bn" as const : "en" as const;
+  return publicPageMetadata({ locale, path: "admissions/uniform", title: "School Uniform", titleBn: "স্কুল ইউনিফর্ম", description: "View KCMSC uniform guidelines and requirements.", descriptionBn: "কেসিএমএসসি ইউনিফর্ম নির্দেশিকা ও প্রয়োজনীয়তা দেখুন।" });
+}
 
 export default async function UniformPage({ params }: UniformPageProps) {
   const { locale: rawLocale } = await params;

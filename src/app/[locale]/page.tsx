@@ -1,7 +1,14 @@
+import { publicPageMetadata } from "@/lib/seo";
 import { isLocale, type Locale } from "@/i18n/config";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { LandingExperience } from "@/components/home/LandingExperience";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: rawLocale } = await params;
+  const locale = rawLocale === "bn" ? "bn" as const : "en" as const;
+  return publicPageMetadata({ locale, path: "", title: "K C Model School & College", titleBn: "কে সি মডেল স্কুল অ্যান্ড কলেজ", description: "Official website of K C Model School & College in Dakshinkhan, Dhaka.", descriptionBn: "ঢাকার দক্ষিণখানের কে সি মডেল স্কুল অ্যান্ড কলেজের প্রাতিষ্ঠানিক ওয়েবসাইট।" });
+}
 
 export const dynamic = "force-dynamic";
 

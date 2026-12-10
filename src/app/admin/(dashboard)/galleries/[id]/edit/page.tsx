@@ -1,7 +1,10 @@
+import { adminPageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { GalleryForm } from "../../GalleryForm";
 import { updateGalleryAction } from "../../actions";
+
+export const metadata = adminPageMetadata("Edit Gallery | KCMSC Admin", "Edit a gallery.");
 
 export default async function EditGalleryPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

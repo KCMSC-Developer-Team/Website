@@ -1,3 +1,4 @@
+import { adminPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
@@ -10,6 +11,8 @@ import {
   FiLayers,
   FiUsers,
 } from "react-icons/fi";
+
+export const metadata = adminPageMetadata("Admin Dashboard | KCMSC Admin", "Overview of KCMSC website administration.");
 
 export default async function DashboardOverviewPage() {
   const user = await requireAdmin();

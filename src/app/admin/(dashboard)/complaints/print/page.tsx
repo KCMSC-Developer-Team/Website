@@ -1,3 +1,4 @@
+import { adminPageMetadata } from "@/lib/seo";
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import {
@@ -10,6 +11,8 @@ import {
   STATUS_LABELS,
 } from "@/lib/complaint-config";
 import { PrintReportControls } from "./PrintReportControls";
+
+export const metadata = adminPageMetadata("Complaint Print Report | KCMSC Admin", "Print complaint reports.");
 
 export const dynamic = "force-dynamic";
 

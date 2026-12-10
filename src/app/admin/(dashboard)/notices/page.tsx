@@ -1,7 +1,11 @@
+import { adminPageMetadata } from "@/lib/seo";
 
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { deleteNoticeAction, sendNoticeEmailAction } from "./actions";
+import { ConfirmDeleteForm } from "@/components/admin/ConfirmDeleteForm";
+
+export const metadata = adminPageMetadata("Notices | KCMSC Admin", "Manage notices and latest news.");
 
 export const dynamic = "force-dynamic";
 
@@ -91,15 +95,11 @@ export default async function NoticesListPage({
                 >
                   Edit
                 </Link>
-                <form action={deleteNoticeAction}>
-                  <input type="hidden" name="id" value={n.id} />
-                  <button
-                    type="submit"
-                    className="text-sm text-brick hover:underline"
-                  >
-                    Delete
-                  </button>
-                </form>
+                <ConfirmDeleteForm
+                  action={deleteNoticeAction}
+                  id={n.id}
+                  message={`Delete the notice "${n.titleEn}"?`}
+                />
               </div>
             </li>
           ))}

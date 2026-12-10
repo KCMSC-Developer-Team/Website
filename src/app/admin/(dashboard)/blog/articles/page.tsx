@@ -1,7 +1,10 @@
+import { adminPageMetadata } from "@/lib/seo";
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { ConfirmDeleteForm } from "@/components/admin/ConfirmDeleteForm";
 import { deleteBlogArticle, updateBlogArticle } from "./actions";
+
+export const metadata = adminPageMetadata("Blog Articles | KCMSC Admin", "Manage KCMSC blog articles.");
 
 export const dynamic = "force-dynamic";
 

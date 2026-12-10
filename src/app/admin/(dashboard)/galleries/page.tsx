@@ -1,6 +1,10 @@
+import { adminPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { deleteGalleryAction } from "./actions";
+import { ConfirmDeleteForm } from "@/components/admin/ConfirmDeleteForm";
+
+export const metadata = adminPageMetadata("Galleries | KCMSC Admin", "Manage galleries.");
 
 export default async function GalleriesPage() {
   const galleries = await prisma.gallery.findMany({
@@ -43,10 +47,11 @@ export default async function GalleriesPage() {
                 </div>
                 <div className="flex shrink-0 items-center gap-4">
                   <Link href={`/admin/galleries/${gallery.id}/edit`} className="text-sm text-primary hover:underline">Edit</Link>
-                  <form action={deleteGalleryAction}>
-                    <input type="hidden" name="id" value={gallery.id} />
-                    <button className="text-sm text-brick hover:underline" type="submit">Delete</button>
-                  </form>
+                  <ConfirmDeleteForm
+                    action={deleteGalleryAction}
+                    id={gallery.id}
+                    message={`Delete the gallery "${gallery.titleEn}" and its items?`}
+                  />
                 </div>
               </article>
             );

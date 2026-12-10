@@ -1,7 +1,10 @@
+import { adminPageMetadata } from "@/lib/seo";
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { ConfirmDeleteForm } from "@/components/admin/ConfirmDeleteForm";
 import { deleteBloggerAccount, resetBloggerPassword, updateBloggerProfile } from "./actions";
+
+export const metadata = adminPageMetadata("Blogger Profiles | KCMSC Admin", "Manage blogger profiles.");
 
 export const dynamic = "force-dynamic";
 

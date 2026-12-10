@@ -1,3 +1,4 @@
+import { adminPageMetadata } from "@/lib/seo";
 import { requireAdmin } from "@/lib/session";
 import { changeOwnAdminPasswordAction } from "../administrators/actions";
 
@@ -7,6 +8,8 @@ const ERRORS: Record<string, string> = {
   password_mismatch: "The new passwords do not match.",
   not_found: "Your account could not be found."
 };
+
+export const metadata = adminPageMetadata("My Account | KCMSC Admin", "Manage the signed-in administrator account.");
 
 export default async function AdminSettingsPage({ searchParams }: { searchParams: Promise<{ error?: string; changed?: string }> }) {
   const admin = await requireAdmin();

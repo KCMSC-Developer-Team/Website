@@ -1,5 +1,8 @@
+import { adminPageMetadata } from "@/lib/seo";
 import { FacilityForm } from "../FacilityForm";
 import { createFacilityAction } from "../actions";
+
+export const metadata = adminPageMetadata("New Facility | KCMSC Admin", "Create a facility record.");
 
 export default function NewFacilityPage() {
   return (

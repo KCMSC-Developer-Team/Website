@@ -1,7 +1,14 @@
+import { publicPageMetadata } from "@/lib/seo";
 import { getDictionary, isLocale, type Locale } from "@/i18n/config";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { PageHeader } from "@/components/ui/PageHeader";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: rawLocale } = await params;
+  const locale = rawLocale === "bn" ? "bn" as const : "en" as const;
+  return publicPageMetadata({ locale, path: "admissions", title: "Admissions", titleBn: "ভর্তি", description: "Find admissions information, requirements, and application guidance for KCMSC.", descriptionBn: "কেসিএমএসসিতে ভর্তি তথ্য, যোগ্যতা ও আবেদন নির্দেশিকা জানুন।" });
+}
 
 export default async function AdmissionsPage({
   params,

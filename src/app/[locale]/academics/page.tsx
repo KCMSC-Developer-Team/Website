@@ -1,3 +1,4 @@
+import { publicPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -345,6 +346,12 @@ function ArchBackdrop() {
 /* =========================================================
    PAGE
 ========================================================= */
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: rawLocale } = await params;
+  const locale = rawLocale === "bn" ? "bn" as const : "en" as const;
+  return publicPageMetadata({ locale, path: "academics", title: "Academics", titleBn: "শিক্ষাব্যবস্থা", description: "Explore academic programmes, curriculum, and learning resources at KCMSC.", descriptionBn: "কেসিএমএসসির শিক্ষা কার্যক্রম, পাঠ্যক্রম ও শিক্ষা সংস্থান জানুন।" });
+}
 
 export default async function AcademicsPage({
   params,

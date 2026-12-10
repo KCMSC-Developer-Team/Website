@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { searchPublicContent } from "@/lib/site-search";
+import { publicPageMetadata } from "@/lib/seo";
 
 type SearchPageProps = {
   params: Promise<{ locale: string }>;
@@ -13,8 +14,16 @@ export async function generateMetadata({
   params,
 }: SearchPageProps): Promise<Metadata> {
   const { locale } = await params;
+  const normalizedLocale = locale === "bn" ? "bn" as const : "en" as const;
   return {
-    title: locale === "bn" ? "ওয়েবসাইটে খুঁজুন" : "Search the website",
+    ...publicPageMetadata({
+      locale: normalizedLocale,
+      path: "search",
+      title: "Search the website",
+      titleBn: "ওয়েবসাইটে খুঁজুন",
+      description: "Search KCMSC notices, events, teachers, help articles, and more.",
+      descriptionBn: "কেসিএমএসসি নোটিশ, অনুষ্ঠান, শিক্ষক, সহায়তা নিবন্ধ ও আরও অনেক কিছু খুঁজুন।",
+    }),
     robots: { index: false, follow: true },
   };
 }

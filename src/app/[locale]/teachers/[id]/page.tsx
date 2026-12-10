@@ -1,7 +1,25 @@
+import { publicPageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { isLocale } from "@/i18n/config";
 import { prisma } from "@/lib/db";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string; id: string }> }) {
+  const { locale: rawLocale, id } = await params;
+  const locale = rawLocale === "bn" ? "bn" as const : "en" as const;
+  const teacher = await prisma.teacherProfile.findFirst({
+    where: { id, isActive: true, isPublished: true },
+    select: { name: true, designation: true, biography: true },
+  });
+  return publicPageMetadata({
+    locale,
+    path: `teachers/${id}`,
+    title: teacher ? `${teacher.name} | KCMSC Faculty` : "KCMSC Faculty Profile",
+    titleBn: teacher ? `${teacher.name} | কেসিএমএসসি শিক্ষক` : "কেসিএমএসসি শিক্ষক পরিচিতি",
+    description: teacher?.biography?.slice(0, 160) || "View a KCMSC faculty member's profile and experience.",
+    descriptionBn: teacher?.biography?.slice(0, 160) || "কেসিএমএসসি শিক্ষকের পরিচিতি ও অভিজ্ঞতা দেখুন।",
+  });
+}
 
 export const dynamic = "force-dynamic";
 

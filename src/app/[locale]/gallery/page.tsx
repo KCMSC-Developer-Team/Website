@@ -1,8 +1,15 @@
+import { publicPageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { SubpageHero } from "@/components/subpage/SubpageKit";
 import { GalleryExplorer, type GalleryCollection } from "@/components/gallery/GalleryExplorer";
 import { isLocale } from "@/i18n/config";
 import { prisma } from "@/lib/db";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: rawLocale } = await params;
+  const locale = rawLocale === "bn" ? "bn" as const : "en" as const;
+  return publicPageMetadata({ locale, path: "gallery", title: "Gallery", titleBn: "গ্যালারি", description: "View photos, videos, and highlights from life at KCMSC.", descriptionBn: "কেসিএমএসসি জীবনের ছবি, ভিডিও ও উল্লেখযোগ্য মুহূর্ত দেখুন।" });
+}
 
 export const dynamic = "force-dynamic";
 

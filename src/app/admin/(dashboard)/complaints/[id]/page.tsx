@@ -1,7 +1,10 @@
+import { adminPageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { ComplaintDetailClient } from "./ComplaintDetailClient";
+
+export const metadata = adminPageMetadata("Complaint Details | KCMSC Admin", "Review a complaint and its administrative history.");
 
 export const dynamic = "force-dynamic";
 

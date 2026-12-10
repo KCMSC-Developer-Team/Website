@@ -1,7 +1,14 @@
+import { publicPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { prisma } from "@/lib/db";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: rawLocale } = await params;
+  const locale = rawLocale === "bn" ? "bn" as const : "en" as const;
+  return publicPageMetadata({ locale, path: "events", title: "Events", titleBn: "অনুষ্ঠান", description: "Browse upcoming and recent KCMSC events and celebrations.", descriptionBn: "কেসিএমএসসির আসন্ন ও সাম্প্রতিক অনুষ্ঠান দেখুন।" });
+}
 
 export default async function EventsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

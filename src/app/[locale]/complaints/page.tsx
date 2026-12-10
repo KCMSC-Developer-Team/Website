@@ -1,6 +1,13 @@
+import { publicPageMetadata } from "@/lib/seo";
 import { isLocale, type Locale } from "@/i18n/config";
 import { notFound } from "next/navigation";
 import { ComplaintSubmissionForm } from "./ComplaintSubmissionForm";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: rawLocale } = await params;
+  const locale = rawLocale === "bn" ? "bn" as const : "en" as const;
+  return publicPageMetadata({ locale, path: "complaints", title: "Submit an Anonymous Complaint", titleBn: "নামবিহীন অভিযোগ দিন", description: "Submit a private concern for administrative review without creating an account.", descriptionBn: "অ্যাকাউন্ট ছাড়াই প্রশাসনিক পর্যালোচনার জন্য গোপনীয় অভিযোগ দিন।" });
+}
 
 export default async function ComplaintPage({
   params,

@@ -1,5 +1,8 @@
+import { adminPageMetadata } from "@/lib/seo";
 import { GalleryForm } from "../GalleryForm";
 import { createGalleryAction } from "../actions";
+
+export const metadata = adminPageMetadata("New Gallery | KCMSC Admin", "Create a gallery.");
 
 export default function NewGalleryPage() {
   return (

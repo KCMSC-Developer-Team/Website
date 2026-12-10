@@ -1,7 +1,10 @@
+import { adminPageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { FacilityForm } from "../../FacilityForm";
 import { updateFacilityAction } from "../../actions";
+
+export const metadata = adminPageMetadata("Edit Facility | KCMSC Admin", "Edit a facility record.");
 
 export default async function EditFacilityPage({ params }: { params: Promise<{ id: string }> }) {
   const facility = await prisma.facility.findUnique({ where: { id: (await params).id } });

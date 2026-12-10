@@ -1,5 +1,8 @@
+import { adminPageMetadata } from "@/lib/seo";
 import { ClubForm } from "../ClubForm";
 import { createClubAction } from "../actions";
+
+export const metadata = adminPageMetadata("New Club | KCMSC Admin", "Create a club record.");
 
 export default function NewClubPage() {
   return (

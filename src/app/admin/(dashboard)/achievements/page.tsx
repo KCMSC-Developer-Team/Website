@@ -1,6 +1,10 @@
+import { adminPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { deleteAchievementAction } from "./actions";
+import { ConfirmDeleteForm } from "@/components/admin/ConfirmDeleteForm";
+
+export const metadata = adminPageMetadata("Achievements | KCMSC Admin", "Manage KCMSC achievements.");
 
 export default async function AchievementsListPage() {
   const achievements = await prisma.achievement.findMany({
@@ -43,12 +47,11 @@ export default async function AchievementsListPage() {
                 >
                   Edit
                 </Link>
-                <form action={deleteAchievementAction}>
-                  <input type="hidden" name="id" value={a.id} />
-                  <button type="submit" className="text-sm text-brick hover:underline">
-                    Delete
-                  </button>
-                </form>
+                <ConfirmDeleteForm
+                  action={deleteAchievementAction}
+                  id={a.id}
+                  message={`Delete the achievement "${a.titleEn}"?`}
+                />
               </div>
             </li>
           ))}

@@ -1,3 +1,4 @@
+import { adminPageMetadata } from "@/lib/seo";
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import {
@@ -6,6 +7,8 @@ import {
   parseComplaintListQuery,
 } from "@/lib/complaint-admin";
 import { ComplaintsDashboard } from "./ComplaintsDashboard";
+
+export const metadata = adminPageMetadata("Complaints & Reports | KCMSC Admin", "Manage anonymous complaints and reports.");
 
 export const dynamic = "force-dynamic";
 

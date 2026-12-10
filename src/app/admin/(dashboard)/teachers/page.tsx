@@ -1,7 +1,10 @@
+import { adminPageMetadata } from "@/lib/seo";
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import TeachersAdmin from "./TeachersAdmin";
 import { redirect } from "next/navigation";
+
+export const metadata = adminPageMetadata("Teachers & Faculty | KCMSC Admin", "Manage teacher profiles.");
 
 export const dynamic = "force-dynamic";
 

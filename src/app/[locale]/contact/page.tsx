@@ -1,6 +1,13 @@
+import { publicPageMetadata } from "@/lib/seo";
 import { getDictionary, isLocale, type Locale } from "@/i18n/config";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: rawLocale } = await params;
+  const locale = rawLocale === "bn" ? "bn" as const : "en" as const;
+  return publicPageMetadata({ locale, path: "contact", title: "Contact KCMSC", titleBn: "কেসিএমএসসির সঙ্গে যোগাযোগ", description: "Find KCMSC contact information and campus location.", descriptionBn: "কেসিএমএসসির যোগাযোগ তথ্য ও ক্যাম্পাসের অবস্থান জানুন।" });
+}
 
 export default async function ContactPage({
   params,

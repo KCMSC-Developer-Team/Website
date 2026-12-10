@@ -1,3 +1,4 @@
+import { publicPageMetadata } from "@/lib/seo";
 import { getDictionary, isLocale, type Locale } from "@/i18n/config";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
@@ -28,6 +29,12 @@ async function getPublishedCareers() {
   } catch {
     return null;
   }
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: rawLocale } = await params;
+  const locale = rawLocale === "bn" ? "bn" as const : "en" as const;
+  return publicPageMetadata({ locale, path: "careers", title: "Careers", titleBn: "কর্মসংস্থান", description: "View current career opportunities at K C Model School & College.", descriptionBn: "কে সি মডেল স্কুল অ্যান্ড কলেজের বর্তমান কর্মসংস্থান দেখুন।" });
 }
 
 export default async function CareersPage({

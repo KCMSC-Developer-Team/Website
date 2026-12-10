@@ -1,3 +1,4 @@
+import { publicPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import { SubpageHero } from "@/components/subpage/SubpageKit";
 import { LeadershipPortrait } from "@/components/leadership/LeadershipPortrait";
@@ -89,6 +90,12 @@ const messages: Message[] = [
     ],
   },
 ];
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: rawLocale } = await params;
+  const locale = rawLocale === "bn" ? "bn" as const : "en" as const;
+  return publicPageMetadata({ locale, path: "leadership-messages", title: "Leadership Messages", titleBn: "নেতৃত্বের বার্তা", description: "Read messages from KCMSC leadership and institutional advisers.", descriptionBn: "কেসিএমএসসি নেতৃত্ব ও উপদেষ্টাদের বার্তা পড়ুন।" });
+}
 
 export default async function LeadershipMessagesPage({
   params,

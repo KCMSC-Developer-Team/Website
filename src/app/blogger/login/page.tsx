@@ -1,6 +1,12 @@
 import Link from "next/link";
 import LoginForm from "./LoginForm";
 import { AuthShell } from "@/components/auth/AuthShell";
+import { adminPageMetadata } from "@/lib/seo";
+
+export const metadata = adminPageMetadata(
+  "Blogger Login | KCMSC",
+  "Sign in to the KCMSC blogger portal.",
+);
 
 export default function BloggerLoginPage() {
   return (

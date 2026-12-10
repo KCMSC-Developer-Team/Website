@@ -1,6 +1,10 @@
+import { adminPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { deleteClubAction } from "./actions";
+import { ConfirmDeleteForm } from "@/components/admin/ConfirmDeleteForm";
+
+export const metadata = adminPageMetadata("Clubs | KCMSC Admin", "Manage clubs and activities.");
 
 export default async function ClubsListPage() {
   const clubs = await prisma.club.findMany({ orderBy: { createdAt: "desc" } });
@@ -33,12 +37,11 @@ export default async function ClubsListPage() {
                 <Link href={"/admin/clubs/" + c.id + "/edit"} className="text-sm text-primary hover:underline">
                   Edit
                 </Link>
-                <form action={deleteClubAction}>
-                  <input type="hidden" name="id" value={c.id} />
-                  <button type="submit" className="text-sm text-brick hover:underline">
-                    Delete
-                  </button>
-                </form>
+                <ConfirmDeleteForm
+                  action={deleteClubAction}
+                  id={c.id}
+                  message={`Delete the club "${c.nameEn}"?`}
+                />
               </div>
             </li>
           ))}
