@@ -8,7 +8,7 @@ import {
   FiBookOpen,
   FiBriefcase,
   FiCalendar,
-  FiLayers,
+  FiShield,
   FiUsers,
 } from "react-icons/fi";
 
@@ -32,6 +32,8 @@ export default async function DashboardOverviewPage() {
     blogArticles,
     events,
     galleries,
+    complaints,
+    newComplaints,
   ] = await Promise.all([
     prisma.teacherProfile.count(),
     prisma.notice.count(),
@@ -48,6 +50,8 @@ export default async function DashboardOverviewPage() {
     prisma.blogArticle.count(),
     prisma.event.count(),
     prisma.gallery.count(),
+    prisma.complaint.count(),
+    prisma.complaint.count({ where: { status: "NEW", isArchived: false } }),
   ]);
 
   const firstName =
@@ -56,50 +60,58 @@ export default async function DashboardOverviewPage() {
     "Administrator";
 
   const stats = [
-    { label: "Faculty profiles", value: teachers, href: "/admin/teachers" },
-    { label: "Notices & news", value: notices, href: "/admin/notices" },
-    { label: "School events", value: events, href: "/admin/events" },
-    { label: "Vacancies", value: careers, href: "/admin/careers" },
-    { label: "Career applications", value: careerApplications, href: "/admin/careers" },
+    { label: "New complaints", value: newComplaints, href: "/admin/complaints?status=NEW", alert: true },
     { label: "Blogger applications", value: blogApplications, href: "/admin/blog/applications" },
+    { label: "Career applications", value: careerApplications, href: "/admin/careers" },
+    { label: "Total complaints", value: complaints, href: "/admin/complaints" },
   ];
 
-  const sections = [
+  const reviewQueues = [
     {
-      title: "People & accounts",
-      description: "Manage staff and administrator access.",
-      icon: FiUsers,
-      items: [
-        { label: "Teachers & faculty", value: teachers, href: "/admin/teachers" },
-        { label: "Administrators", value: administrators, href: "/admin/administrators" },
-        { label: "Blogger profiles", value: bloggerProfiles, href: "/admin/blog/profiles" },
-        { label: "Blogger applications", value: blogApplications, href: "/admin/blog/applications" },
-      ],
+      label: "New complaints",
+      description: "Anonymous reports awaiting review",
+      value: newComplaints,
+      href: "/admin/complaints?status=NEW",
+      icon: FiShield,
+      alert: true,
     },
     {
-      title: "Website content",
-      description: "Maintain published information and media.",
-      icon: FiLayers,
+      label: "Blogger applications",
+      description: "Writer requests to review",
+      value: blogApplications,
+      href: "/admin/blog/applications",
+      icon: FiBookOpen,
+    },
+    {
+      label: "Career applications",
+      description: "Applications linked to vacancies",
+      value: careerApplications,
+      href: "/admin/careers",
+      icon: FiBriefcase,
+    },
+  ];
+
+  const recordGroups = [
+    {
+      title: "Website",
       items: [
         { label: "Notices & news", value: notices, href: "/admin/notices" },
         { label: "Events", value: events, href: "/admin/events" },
         { label: "Galleries", value: galleries, href: "/admin/galleries" },
-        { label: "Alumni messages", value: alumni, href: "/admin/alumni" },
-        { label: "Help articles", value: helpArticles, href: "/admin/help" },
         { label: "Blog articles", value: blogArticles, href: "/admin/blog/articles" },
-        { label: "Site pop-up", href: "/admin/site-popup" },
       ],
     },
     {
-      title: "School operations",
-      description: "Keep campus programmes and services current.",
-      icon: FiBriefcase,
+      title: "People & school",
       items: [
-        { label: "Careers & vacancies", value: careers, href: "/admin/careers" },
-        { label: "Career applications", value: careerApplications, href: "/admin/careers" },
+        { label: "Teachers & faculty", value: teachers, href: "/admin/teachers" },
+        { label: "Administrators", value: administrators, href: "/admin/administrators" },
+        { label: "Blogger profiles", value: bloggerProfiles, href: "/admin/blog/profiles" },
         { label: "Clubs", value: clubs, href: "/admin/clubs" },
         { label: "Facilities", value: facilities, href: "/admin/facilities" },
         { label: "Achievements", value: achievements, href: "/admin/achievements" },
+        { label: "Alumni messages", value: alumni, href: "/admin/alumni" },
+        { label: "Help articles", value: helpArticles, href: "/admin/help" },
       ],
     },
   ];
@@ -122,77 +134,106 @@ export default async function DashboardOverviewPage() {
             records and services.
           </p>
         </div>
+        <div className="admin-dashboard-header-meta">
+          <span>Signed in as</span>
+          <strong>{firstName}</strong>
+        </div>
       </header>
 
       <section className="admin-stats" aria-label="Record counts">
         {stats.map((stat) => (
-          <Link className="admin-stat" href={stat.href} key={stat.label}>
+          <Link className={`admin-stat${stat.alert ? " is-alert" : ""}`} href={stat.href} key={stat.label}>
             <span>{stat.label}</span>
             <strong>{stat.value.toLocaleString()}</strong>
           </Link>
         ))}
       </section>
 
-      <section className="admin-modules">
+      <section>
         <div className="admin-section-heading">
           <div>
-            <h2>Management sections</h2>
-            <p>Records are grouped by the work they support.</p>
+            <h2>Work queue</h2>
+            <p>Items that need an administrator&apos;s attention.</p>
           </div>
-          <span>{sections.length} sections</span>
         </div>
-
-        <div className="admin-module-grid">
-          {sections.map((section) => {
-            const Icon = section.icon;
-            return (
-              <section className="admin-module" key={section.title}>
-                <header className="admin-module-header">
-                  <span className="admin-module-icon">
-                    <Icon aria-hidden="true" />
-                  </span>
-                  <div>
-                    <h3>{section.title}</h3>
-                    <p>{section.description}</p>
-                  </div>
-                </header>
-                <ul>
-                  {section.items.map((item) => (
-                    <li key={item.label}>
-                      <Link href={item.href}>
+        <div className="admin-workbench">
+          <section className="admin-panel">
+            <header className="admin-panel-header">
+              <div>
+                <h2>Review queue</h2>
+                <p>Open the record to take action.</p>
+              </div>
+              <Link href="/admin/complaints">View complaints</Link>
+            </header>
+            <ul className="admin-review-list">
+              {reviewQueues.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <li key={item.label}>
+                    <Link href={item.href}>
+                      <span className="admin-review-icon"><Icon aria-hidden="true" /></span>
+                      <span className="admin-review-copy">
                         <span>{item.label}</span>
-                        <span className="admin-module-value">
-                          {item.value !== undefined ? item.value.toLocaleString() : "Manage"}
-                          <FiArrowUpRight aria-hidden="true" />
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            );
-          })}
+                        <small>{item.description}</small>
+                      </span>
+                      <span className={`admin-review-count${item.alert ? " is-alert" : ""}`}>
+                        {item.value.toLocaleString()}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+
+          <section className="admin-panel">
+            <header className="admin-panel-header">
+              <div>
+                <h2>Quick actions</h2>
+                <p>Common administrative tasks.</p>
+              </div>
+            </header>
+            <div className="admin-shortcut-list">
+              {shortcuts.map((shortcut) => {
+                const Icon = shortcut.icon;
+                return (
+                  <Link href={shortcut.href} key={shortcut.label}>
+                    <Icon aria-hidden="true" />
+                    <span>{shortcut.label}</span>
+                    <FiArrowUpRight aria-hidden="true" className="admin-shortcut-arrow" />
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
         </div>
       </section>
 
-      <section className="admin-shortcuts">
+      <section>
         <div className="admin-section-heading">
           <div>
-            <h2>Quick actions</h2>
-            <p>Common tasks, one click away.</p>
+            <h2>Records overview</h2>
+            <p>Compact access to frequently managed records.</p>
           </div>
         </div>
-        <div className="admin-shortcut-list">
-          {shortcuts.map((shortcut) => {
-            const Icon = shortcut.icon;
-            return (
-              <Link href={shortcut.href} key={shortcut.label}>
-                <Icon aria-hidden="true" />
-                <span>{shortcut.label}</span>
-                <FiArrowUpRight aria-hidden="true" className="admin-shortcut-arrow" />
-              </Link>
-            );
-          })}
+        <div className="admin-record-grid">
+          {recordGroups.map((group) => (
+            <section className="admin-panel" key={group.title}>
+              <header className="admin-panel-header">
+                <h2>{group.title}</h2>
+              </header>
+              <ul className="admin-record-list">
+                {group.items.map((item) => (
+                  <li key={item.label}>
+                    <Link href={item.href}>
+                      <span>{item.label}</span>
+                      <span className="admin-record-count">{item.value.toLocaleString()}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
         </div>
       </section>
     </div>
