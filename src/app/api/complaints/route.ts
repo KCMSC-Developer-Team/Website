@@ -2,14 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import {
   complaintSubmissionSchema,
-  getAttachmentType,
   getComplaintReferenceId,
-  hasAttachmentSignature,
-  MAX_COMPLAINT_ATTACHMENTS,
-  MAX_COMPLAINT_ATTACHMENT_BYTES,
-  removeComplaintAttachment,
-  sanitizeAttachmentName,
-  saveComplaintAttachment,
 } from "@/lib/complaints";
 import { isSameOriginRequest } from "@/lib/request-security";
 
@@ -88,45 +81,7 @@ export async function POST(request: Request) {
     return errorResponse(parsed.error.issues[0]?.message || "Please review the required fields.");
   }
 
-  const files = form.getAll("attachments").filter((value): value is File => value instanceof File);
-  if (files.some((file) => file.size === 0)) {
-    return errorResponse("One of the selected files is empty.");
-  }
-  if (files.length > MAX_COMPLAINT_ATTACHMENTS) {
-    return errorResponse(`You can attach up to ${MAX_COMPLAINT_ATTACHMENTS} files.`);
-  }
-
-  const preparedAttachments: Array<{
-    originalName: string;
-    storedName: string;
-    mimeType: string;
-    sizeBytes: number;
-  }> = [];
-
   try {
-    for (const file of files) {
-      const attachmentType = getAttachmentType(file);
-      if (!attachmentType) {
-        return errorResponse("Attachments must be PDF, JPG, or PNG files.");
-      }
-      if (file.size > MAX_COMPLAINT_ATTACHMENT_BYTES) {
-        return errorResponse("Each attachment must be 5 MB or smaller.");
-      }
-
-      const bytes = Buffer.from(await file.arrayBuffer());
-      if (!hasAttachmentSignature(attachmentType.mimeType, bytes)) {
-        return errorResponse("One of the selected files has an invalid or mismatched format.");
-      }
-
-      const saved = await saveComplaintAttachment(file, attachmentType.extension);
-      preparedAttachments.push({
-        originalName: sanitizeAttachmentName(file.name),
-        storedName: saved.storedName,
-        mimeType: attachmentType.mimeType,
-        sizeBytes: file.size,
-      });
-    }
-
     const referenceId = getComplaintReferenceId();
     await prisma.complaint.create({
       data: {
@@ -140,9 +95,6 @@ export async function POST(request: Request) {
           : null,
         involvedPeople: parsed.data.involvedPeople,
         additionalInfo: parsed.data.additionalInfo,
-        attachments: {
-          create: preparedAttachments,
-        },
       },
     });
 
@@ -151,11 +103,6 @@ export async function POST(request: Request) {
       headers: { "Cache-Control": "no-store" },
     });
   } catch (error) {
-    await Promise.all(
-      preparedAttachments.map((attachment) =>
-        removeComplaintAttachment(attachment.storedName).catch(() => undefined),
-      ),
-    );
     console.error("Anonymous complaint submission failed.", error);
     return errorResponse("Your complaint could not be saved. Please try again.", 500);
   }

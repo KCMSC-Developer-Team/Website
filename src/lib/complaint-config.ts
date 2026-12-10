@@ -56,9 +56,6 @@ export const PRIORITY_LABELS: Record<(typeof COMPLAINT_PRIORITIES)[number], stri
   URGENT: "Urgent",
 };
 
-export const MAX_COMPLAINT_ATTACHMENT_BYTES = 5 * 1024 * 1024;
-export const MAX_COMPLAINT_ATTACHMENTS = 3;
-
 const optionalText = (max: number) =>
   z
     .string()

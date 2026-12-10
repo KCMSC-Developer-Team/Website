@@ -14,32 +14,7 @@ export function ComplaintSubmissionForm({ locale }: { locale: "en" | "bn" }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [referenceId, setReferenceId] = useState("");
-  const [fileError, setFileError] = useState("");
   const [started, setStarted] = useState(false);
-
-  const isBangla = locale === "bn";
-
-  function validateFiles(files: FileList | null) {
-    setFileError("");
-    if (!files) return true;
-    if (files.length > 3) {
-      setFileError(isBangla ? "সর্বোচ্চ ৩টি ফাইল সংযুক্ত করা যাবে।" : "You can attach up to 3 files.");
-      return false;
-    }
-    if (Array.from(files).some((file) => file.size > 5 * 1024 * 1024)) {
-      setFileError(isBangla ? "প্রতিটি ফাইল ৫ MB-এর কম হতে হবে।" : "Each attachment must be 5 MB or smaller.");
-      return false;
-    }
-    if (
-      Array.from(files).some(
-        (file) => !["application/pdf", "image/jpeg", "image/png"].includes(file.type),
-      )
-    ) {
-      setFileError(isBangla ? "শুধুমাত্র PDF, JPG বা PNG ফাইল দিন।" : "Attachments must be PDF, JPG, or PNG files.");
-      return false;
-    }
-    return true;
-  }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -47,8 +22,6 @@ export function ComplaintSubmissionForm({ locale }: { locale: "en" | "bn" }) {
     setReferenceId("");
 
     const form = event.currentTarget;
-    const files = form.elements.namedItem("attachments") as HTMLInputElement;
-    if (!validateFiles(files.files)) return;
 
     setBusy(true);
     try {
@@ -227,27 +200,6 @@ export function ComplaintSubmissionForm({ locale }: { locale: "en" | "bn" }) {
         <textarea name="additionalInfo" maxLength={2000} rows={4} className={fieldClass} />
       </label>
 
-      <label className="block text-sm font-medium text-[#303830]">
-        Supporting Documents
-        <input
-          name="attachments"
-          type="file"
-          accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
-          multiple
-          className={`${fieldClass} file:mr-4 file:border-0 file:bg-[#e8f1ea] file:px-3 file:py-2 file:text-sm file:font-semibold file:text-[#176b45]`}
-          onChange={(event) => validateFiles(event.currentTarget.files)}
-          aria-describedby="attachment-help"
-        />
-        <span id="attachment-help" className="mt-2 block text-xs font-normal leading-5 text-[#69716b]">
-          PDF, JPG, or PNG only. Up to 3 files, 5 MB each.
-        </span>
-      </label>
-
-      {fileError ? (
-        <p role="alert" className="rounded-lg border border-[#e5bcb5] bg-[#fff7f5] px-4 py-3 text-sm text-[#82291f]">
-          {fileError}
-        </p>
-      ) : null}
       {error ? (
         <p role="alert" className="rounded-lg border border-[#e5bcb5] bg-[#fff7f5] px-4 py-3 text-sm text-[#82291f]">
           {error}
