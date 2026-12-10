@@ -107,7 +107,7 @@ ALTER TABLE "ComplaintNote"
 CREATE TABLE "ComplaintActivity" (
   "id" TEXT NOT NULL,
   "complaintId" TEXT NOT NULL,
-  "actorId" TEXT NOT NOT NULL,
+  "actorId" TEXT NOT NULL,
   "type" "ComplaintActivityType" NOT NULL,
   "details" JSONB NOT NULL,
   "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
