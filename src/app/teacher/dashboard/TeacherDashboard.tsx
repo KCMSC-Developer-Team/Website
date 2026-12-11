@@ -71,8 +71,8 @@ export default function TeacherDashboard({ teacher }: { teacher: T }) {
   async function changePassword(e: React.FormEvent) {
     e.preventDefault();
     setError("");
-    if (password.length < 10) {
-      setError("Use at least 10 characters for your new password.");
+    if (password.length < 12) {
+      setError("Use at least 12 characters for your new password.");
       return;
     }
     if (password !== confirm) {
@@ -340,11 +340,11 @@ export default function TeacherDashboard({ teacher }: { teacher: T }) {
                   type="password"
                   autoComplete="new-password"
                   required
-                  minLength={10}
+                  minLength={12}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className={input}
-                  placeholder="At least 10 characters"
+                  placeholder="At least 12 characters"
                 />
               </Field>
               <Field title="Confirm new password">
@@ -352,7 +352,7 @@ export default function TeacherDashboard({ teacher }: { teacher: T }) {
                   type="password"
                   autoComplete="new-password"
                   required
-                  minLength={10}
+                  minLength={12}
                   value={confirm}
                   onChange={(e) => setConfirm(e.target.value)}
                   className={input}

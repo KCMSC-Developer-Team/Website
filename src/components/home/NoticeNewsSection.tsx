@@ -28,7 +28,7 @@ export function NoticeNewsSection({
   const visibleNotices = notices.filter((notice) => notice.imageUrls[0]);
 
   return (
-    <section className="bg-[#f7f7f1] pt-8 pb-14 sm:pt-10 sm:pb-16 lg:pt-10 lg:pb-20">
+    <section className="bg-[#f7f7f1] pb-10 pt-8 sm:pb-12 sm:pt-10 lg:pb-16">
       <div className="mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-10">
         <div className="flex flex-col justify-between gap-6 border-b border-[#d8e0d8] pb-7 lg:flex-row lg:items-end">
           <div className="max-w-2xl">

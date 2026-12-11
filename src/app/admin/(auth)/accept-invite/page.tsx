@@ -19,8 +19,7 @@ export const metadata: Metadata = {
 const ERROR_MESSAGES: Record<string, string> = {
   missing_fields: "Please fill in every field.",
   password_mismatch: "Passwords do not match.",
-  password_too_short: "Password must be at least 10 characters.",
-  password_too_long: "Password must be no longer than 100 characters.",
+  weak_password: "Use 12+ characters with uppercase, lowercase, a number, and a symbol. Avoid common passwords.",
   school_id_password: "Your school ID cannot be used as your password.",
   invalid_invitation: "This invitation is invalid, expired, or already used."
 };
@@ -66,7 +65,7 @@ export default async function AcceptInvitePage({
       eyebrow="Account invitation"
       headline={<>Welcome to<br />the <span className="text-[#e4d49a]">team.</span></>}
       blurb="Choose a password to activate your KCMSC account."
-      points={["Passwords must be at least 10 characters", "Your school ID cannot be your password"]}
+      points={["Passwords must be at least 12 characters", "Use uppercase, lowercase, a number and a symbol", "Your school ID cannot be your password"]}
       title="Set Up Your Account"
       subtitle={`Creating a ${roleLabel} account for ${lookup.email}`}
     >

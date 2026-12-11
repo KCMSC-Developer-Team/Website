@@ -303,106 +303,8 @@ export function LandingExperience({
         </div>
       </section>
 
-      <NoticeNewsSection
-        locale={locale}
-        notices={notices}
-        unavailable={noticesUnavailable}
-      />
-
-      {/* ───────── Leadership ───────── */}
-      <section className="relative overflow-hidden bg-[#fffdf8] py-14 sm:py-16 lg:py-20">
-        <div className="pointer-events-none absolute -right-24 -top-28 h-96 w-96 rounded-full bg-[#d5efe2] blur-3xl kc-orb" />
-        <div className="pointer-events-none absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-[#f6e9bf] blur-3xl kc-orb" />
-        <div className="relative mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-10">
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-            <Reveal className="max-w-2xl">
-              <p className="kc-classic-kicker">{t.leadershipKicker}</p>
-              <h2 className="kc-classic-title mt-3">{t.leadershipTitle}</h2>
-              <p className="mt-5 max-w-xl text-[15px] leading-7 text-[#69716b]">{t.leadershipBody}</p>
-            </Reveal>
-            <Reveal delay={120}>
-              <Link href={`/${locale}/leadership-messages`} className="kc-classic-link shrink-0">
-                {t.allMessages}
-                <span>↗</span>
-              </Link>
-            </Reveal>
-          </div>
-
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {leaders.map((leader, index) => (
-              <Reveal key={leader.number} delay={index * 110} className="h-full">
-                <article className="kc-lead-card group flex h-full min-w-0 flex-col overflow-hidden rounded-3xl border border-[#e4e2da] bg-white shadow-[var(--kc-shadow-card)] transition-all duration-500 ease-out hover:-translate-y-1.5 hover:shadow-[var(--kc-shadow-lift)]">
-                  <div className="relative aspect-[4/3] overflow-hidden bg-[#e7e4da]">
-                    <Image
-                      src={leader.image}
-                      alt={leader.name}
-                      fill
-                      sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                      className="object-cover object-top transition duration-700 ease-out group-hover:scale-[1.06]"
-                    />
-                    <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold tracking-[.14em] text-[#8a7740] backdrop-blur">
-                      {leader.number}
-                    </span>
-                  </div>
-                  <div className="kc-accent-bar" aria-hidden="true" />
-                  <div className="relative isolate flex flex-1 flex-col overflow-hidden p-5 sm:p-6">
-                    {/* Grey arch backdrop behind the text only; on hover it grows and fills this panel green */}
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute left-1/2 top-[35%] -z-10 h-[260px] w-[260px] -translate-x-1/2 rounded-t-full bg-[#dfe2e0] transition-[transform,background-color] duration-700 ease-out will-change-transform group-hover:scale-[4] group-hover:bg-[#176b45]"
-                    />
-                    <p className="text-[11px] font-semibold uppercase tracking-[.14em] text-[#1f8a5b] transition-colors duration-700 group-hover:text-white/85">{leader.role}</p>
-                    <h3
-                      className={`mt-2 font-heading text-xl leading-snug text-[#124c36] transition-colors duration-700 group-hover:text-white ${locale === "bn" ? "font-bangla" : ""}`}
-                      lang={locale === "bn" ? "bn" : undefined}
-                    >
-                      {leader.name}
-                    </h3>
-                    <p
-                      className={`mt-4 flex-1 text-[14px] leading-7 text-[#58645c] transition-colors duration-700 group-hover:text-white/90 ${locale === "bn" ? "font-bangla" : ""}`}
-                      lang={locale === "bn" ? "bn" : undefined}
-                    >
-                      “{leader.excerpt}”
-                    </p>
-                    <Link
-                      href={`/${locale}/leadership-messages#message-${leader.number}`}
-                      className="mt-5 inline-flex items-center gap-2 border-t border-[#e4e2da] pt-4 text-sm font-semibold text-[#176b45] transition-all duration-700 group-hover:border-white/25 group-hover:text-white hover:gap-3"
-                    >
-                      {t.readMessage}
-                      <span aria-hidden="true">↗</span>
-                    </Link>
-                  </div>
-                </article>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ───────── Faculty columns (dark band) ───────── */}
-      {faculty.length > 0 && (
-        <section className="kc-faculty-band relative overflow-hidden py-8 sm:py-10 lg:py-12">
-          <div className="relative mx-auto grid max-w-[1180px] items-center gap-8 px-4 sm:px-8 lg:grid-cols-[1.15fr_.85fr] lg:gap-14 lg:px-10">
-            <Reveal className="min-w-0">
-              <FacultyShowcase locale={locale} faculty={faculty} ariaLabel={t.facultyKicker} />
-            </Reveal>
-            <Reveal className="max-w-xl" delay={120}>
-              <p className="text-[12px] font-medium uppercase tracking-[.18em] text-[#6fe0a9]">{t.facultyKicker}</p>
-              <h2 className="mt-3 font-heading text-[clamp(2.15rem,4.4vw,4.25rem)] leading-[.99] tracking-[-.035em] text-white">
-                {t.facultyTitle}
-              </h2>
-              <p className="mt-5 max-w-xl text-[15px] leading-7 text-white/70">{t.facultyBody}</p>
-              <Link href={`/${locale}/teachers`} className="kc-faculty-link mt-6">
-                {t.facultyLink}
-                <span aria-hidden="true">↗</span>
-              </Link>
-            </Reveal>
-          </div>
-        </section>
-      )}
-
       {/* ───────── Explore: image-led school-life cards ───────── */}
-      <section className="kc-explore-section py-14 sm:py-16 lg:py-20">
+      <section className="kc-explore-section py-10 sm:py-12 lg:py-16">
         <div className="mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-10">
           <div className="mb-9 flex flex-col justify-between gap-5 sm:flex-row sm:items-end sm:gap-8 lg:mb-12">
             <Reveal className="max-w-3xl">
@@ -421,8 +323,14 @@ export function LandingExperience({
         </div>
       </section>
 
+      <NoticeNewsSection
+        locale={locale}
+        notices={notices}
+        unavailable={noticesUnavailable}
+      />
+
       {/* ───────── Academic results ───────── */}
-      <section className="border-y border-[#e4e2da] bg-[#fffdf8] py-14 sm:py-16 lg:py-20">
+      <section className="border-y border-[#e4e2da] bg-[#fffdf8] py-10 sm:py-12 lg:py-16">
         <div className="mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-10">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <Reveal className="max-w-xl">
@@ -478,9 +386,100 @@ export function LandingExperience({
         </div>
       </section>
 
+      {/* ───────── Faculty columns (dark band) ───────── */}
+      {faculty.length > 0 && (
+        <section className="kc-faculty-band relative overflow-hidden py-8 sm:py-10 lg:py-12">
+          <div className="relative mx-auto grid max-w-[1180px] items-center gap-8 px-4 sm:px-8 lg:grid-cols-[1.15fr_.85fr] lg:gap-14 lg:px-10">
+            <Reveal className="min-w-0">
+              <FacultyShowcase locale={locale} faculty={faculty} ariaLabel={t.facultyKicker} />
+            </Reveal>
+            <Reveal className="max-w-xl" delay={120}>
+              <p className="text-[12px] font-medium uppercase tracking-[.18em] text-[#6fe0a9]">{t.facultyKicker}</p>
+              <h2 className="mt-3 font-heading text-[clamp(2.15rem,4.4vw,4.25rem)] leading-[.99] tracking-[-.035em] text-white">
+                {t.facultyTitle}
+              </h2>
+              <p className="mt-5 max-w-xl text-[15px] leading-7 text-white/70">{t.facultyBody}</p>
+              <Link href={`/${locale}/teachers`} className="kc-faculty-link mt-6">
+                {t.facultyLink}
+                <span aria-hidden="true">↗</span>
+              </Link>
+            </Reveal>
+          </div>
+        </section>
+      )}
+
+      {/* ───────── Leadership ───────── */}
+      <section className="relative overflow-hidden bg-[#fffdf8] py-10 sm:py-12 lg:py-16">
+        <div className="pointer-events-none absolute -right-24 -top-28 h-96 w-96 rounded-full bg-[#d5efe2] blur-3xl kc-orb" />
+        <div className="pointer-events-none absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-[#f6e9bf] blur-3xl kc-orb" />
+        <div className="relative mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-10">
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <Reveal className="max-w-2xl">
+              <p className="kc-classic-kicker">{t.leadershipKicker}</p>
+              <h2 className="kc-classic-title mt-3">{t.leadershipTitle}</h2>
+              <p className="mt-5 max-w-xl text-[15px] leading-7 text-[#69716b]">{t.leadershipBody}</p>
+            </Reveal>
+            <Reveal delay={120}>
+              <Link href={`/${locale}/leadership-messages`} className="kc-classic-link shrink-0">
+                {t.allMessages}
+                <span>↗</span>
+              </Link>
+            </Reveal>
+          </div>
+
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {leaders.map((leader, index) => (
+              <Reveal key={leader.number} delay={index * 110} className="h-full">
+                <article className="kc-lead-card group flex h-full min-w-0 flex-col overflow-hidden rounded-3xl border border-[#e4e2da] bg-white shadow-[var(--kc-shadow-card)] transition-all duration-500 ease-out hover:-translate-y-1.5 hover:shadow-[var(--kc-shadow-lift)]">
+                  <div className="relative aspect-[4/3] overflow-hidden bg-[#e7e4da]">
+                    <Image
+                      src={leader.image}
+                      alt={leader.name}
+                      fill
+                      sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                      className="object-cover object-top transition duration-700 ease-out group-hover:scale-[1.06]"
+                    />
+                    <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold tracking-[.14em] text-[#8a7740] backdrop-blur">
+                      {leader.number}
+                    </span>
+                  </div>
+                  <div className="kc-accent-bar" aria-hidden="true" />
+                  <div className="relative isolate flex flex-1 flex-col overflow-hidden p-5 sm:p-6">
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-1/2 top-[35%] -z-10 h-[260px] w-[260px] -translate-x-1/2 rounded-t-full bg-[#dfe2e0] transition-[transform,background-color] duration-700 ease-out will-change-transform group-hover:scale-[4] group-hover:bg-[#176b45]"
+                    />
+                    <p className="text-[11px] font-semibold uppercase tracking-[.14em] text-[#1f8a5b] transition-colors duration-700 group-hover:text-white/85">{leader.role}</p>
+                    <h3
+                      className={`mt-2 font-heading text-xl leading-snug text-[#124c36] transition-colors duration-700 group-hover:text-white ${locale === "bn" ? "font-bangla" : ""}`}
+                      lang={locale === "bn" ? "bn" : undefined}
+                    >
+                      {leader.name}
+                    </h3>
+                    <p
+                      className={`mt-4 flex-1 text-[14px] leading-7 text-[#58645c] transition-colors duration-700 group-hover:text-white/90 ${locale === "bn" ? "font-bangla" : ""}`}
+                      lang={locale === "bn" ? "bn" : undefined}
+                    >
+                      “{leader.excerpt}”
+                    </p>
+                    <Link
+                      href={`/${locale}/leadership-messages#message-${leader.number}`}
+                      className="mt-5 inline-flex items-center gap-2 border-t border-[#e4e2da] pt-4 text-sm font-semibold text-[#176b45] transition-all duration-700 group-hover:border-white/25 group-hover:text-white hover:gap-3"
+                    >
+                      {t.readMessage}
+                      <span aria-hidden="true">↗</span>
+                    </Link>
+                  </div>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ───────── Alumni ───────── */}
       {alumni.length > 0 && (
-        <section className="bg-[#f7f5ef] py-14 sm:py-16 lg:py-20">
+        <section className="bg-[#f7f5ef] py-10 sm:py-12 lg:py-16">
           <div className="mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-10">
             <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
               <Reveal className="max-w-2xl">
@@ -522,7 +521,7 @@ export function LandingExperience({
       )}
 
       {/* ───────── Confidential complaint quick access ───────── */}
-      <section className="bg-[#fffdf8] py-12 sm:py-14">
+      <section className="bg-[#fffdf8] py-8 sm:py-10">
         <div className="mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-10">
           <Reveal>
             <div className="grid gap-6 rounded-[28px] border border-[#c9d9ce] bg-[#edf6f0] p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center lg:p-10">
@@ -548,7 +547,7 @@ export function LandingExperience({
       </section>
 
       {/* ───────── Admissions call to action ───────── */}
-      <section className="kc-admissions-band relative overflow-hidden py-14 sm:py-16 lg:py-20">
+      <section className="kc-admissions-band relative overflow-hidden py-10 sm:py-12 lg:py-16">
         <div className="relative mx-auto grid max-w-[1180px] items-center gap-8 px-5 sm:px-8 lg:grid-cols-[1.05fr_.95fr] lg:gap-14 lg:px-10">
           <Reveal>
             <div className="max-w-2xl">
@@ -586,7 +585,7 @@ export function LandingExperience({
         </div>
       </section>
 
-      <section className="bg-[#f7f5ef] px-5 pb-14 sm:px-8 sm:pb-16 lg:pb-20">
+      <section className="bg-[#f7f5ef] px-5 pb-10 sm:px-8 sm:pb-12 lg:pb-16">
         <div className="mx-auto max-w-[1180px]">
           <NoticeSubscribeForm locale={locale} />
         </div>

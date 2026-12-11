@@ -6,6 +6,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { hashPassword } from "@/lib/password";
+import { validatePassword } from "@/lib/password-policy";
 import { logAudit } from "@/lib/audit";
 
 const idSchema = z.string().min(1).max(100);
@@ -34,10 +35,10 @@ export async function resetBloggerPassword(form: FormData) {
   const id = String(form.get("id") || "");
   const password = String(form.get("password") || "");
   const confirmation = String(form.get("confirmation") || "");
-  if (!idSchema.safeParse(id).success || password.length < 10 || password.length > 100 || password !== confirmation) redirect(`/admin/blog/profiles?edit=${encodeURIComponent(id)}&error=password`);
+  if (!idSchema.safeParse(id).success || password !== confirmation) redirect(`/admin/blog/profiles?edit=${encodeURIComponent(id)}&error=password`);
   const profile = await prisma.bloggerProfile.findUnique({ where: { id }, select: { userId: true, schoolId: true } });
   if (!profile) redirect("/admin/blog/profiles?error=not-found");
-  if (password === profile.schoolId) redirect(`/admin/blog/profiles?edit=${encodeURIComponent(id)}&error=password`);
+  if (validatePassword(password, profile.schoolId)) redirect(`/admin/blog/profiles?edit=${encodeURIComponent(id)}&error=password`);
   await prisma.user.update({ where: { id: profile.userId }, data: { passwordHash: await hashPassword(password) } });
   await logAudit({ userId: admin.id, actorLabel: admin.email, action: "RESET_BLOGGER_PASSWORD", targetType: "BloggerProfile", targetId: id });
   refresh(); redirect("/admin/blog/profiles?reset=1");

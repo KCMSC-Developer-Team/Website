@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireAdmin, getCurrentAdmin } from "@/lib/session";
 import { hashPassword } from "@/lib/password";
+import { validatePassword } from "@/lib/password-policy";
 import { canDeleteAccount } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 
@@ -12,12 +13,8 @@ function validEmail(value: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
 
-function passwordError(password: string) {
-  if (password.length < 8) return "Password must be at least 8 characters.";
-  if (!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
-    return "Password must contain at least one letter and one number.";
-  }
-  return null;
+function validAdminEmail(value: string) {
+  return validEmail(value) && value.toLowerCase().endsWith("@kcmsc.edu.bd");
 }
 
 export async function createAdminAction(formData: FormData) {
@@ -28,8 +25,8 @@ export async function createAdminAction(formData: FormData) {
   const confirmPassword = String(formData.get("confirmPassword") ?? "");
 
   if (!name) redirect("/admin/administrators?error=invalid_name");
-  if (!validEmail(email)) redirect("/admin/administrators?error=invalid_email");
-  const passwordIssue = passwordError(password);
+  if (!validAdminEmail(email)) redirect("/admin/administrators?error=invalid_admin_email");
+  const passwordIssue = validatePassword(password, email);
   if (passwordIssue) redirect("/admin/administrators?error=weak_password");
   if (password !== confirmPassword) redirect("/admin/administrators?error=password_mismatch");
 
@@ -53,36 +50,6 @@ export async function createAdminAction(formData: FormData) {
   redirect("/admin/administrators?created=admin");
 }
 
-export async function resetAdminPasswordAction(formData: FormData) {
-  const actor = await requireAdmin();
-  const userId = String(formData.get("userId") ?? "");
-  const password = String(formData.get("password") ?? "");
-  const confirmPassword = String(formData.get("confirmPassword") ?? "");
-
-  const passwordIssue = passwordError(password);
-  if (passwordIssue) redirect("/admin/administrators?error=weak_password");
-  if (password !== confirmPassword) redirect("/admin/administrators?error=password_mismatch");
-
-  const target = await prisma.user.findUnique({ where: { id: userId } });
-  if (!target || target.role !== "ADMIN") redirect("/admin/administrators?error=not_found");
-
-  await prisma.user.update({
-    where: { id: target.id },
-    data: { passwordHash: await hashPassword(password) }
-  });
-
-  await logAudit({
-    userId: actor.id,
-    actorLabel: actor.email,
-    action: "RESET_ADMIN_PASSWORD",
-    targetType: "User",
-    targetId: `${target.id} (${target.email})`
-  });
-
-  revalidatePath("/admin/administrators");
-  redirect("/admin/administrators?reset=1");
-}
-
 export async function changeOwnAdminPasswordAction(formData: FormData) {
   const actor = await requireAdmin();
   const currentPassword = String(formData.get("currentPassword") ?? "");
@@ -96,7 +63,7 @@ export async function changeOwnAdminPasswordAction(formData: FormData) {
     redirect("/admin/settings?error=wrong_current_password");
   }
 
-  const passwordIssue = passwordError(password);
+  const passwordIssue = validatePassword(password, target.email);
   if (passwordIssue) redirect("/admin/settings?error=weak_password");
   if (password !== confirmPassword) redirect("/admin/settings?error=password_mismatch");
 
@@ -140,10 +107,30 @@ export async function deleteOwnAdminAccountAction(formData: FormData) {
 
 export async function getAdministratorsData() {
   const currentAdmin = await getCurrentAdmin();
-  const admins = await prisma.user.findMany({
-    where: { role: "ADMIN" },
-    orderBy: { createdAt: "asc" },
-    select: { id: true, name: true, email: true, createdAt: true }
-  });
-  return { currentAdmin, admins };
+  const [admins, auditLogs] = await Promise.all([
+    prisma.user.findMany({
+      where: { role: "ADMIN" },
+      orderBy: { createdAt: "asc" },
+      select: { id: true, name: true, email: true, createdAt: true },
+    }),
+    prisma.auditLog.findMany({
+      where: {
+        OR: [
+          { action: { in: ["CREATE_ADMIN", "SELF_DELETE_ADMIN", "CHANGE_OWN_PASSWORD"] } },
+          { action: { startsWith: "RESET_" } },
+        ],
+      },
+      orderBy: { createdAt: "desc" },
+      take: 20,
+      select: {
+        id: true,
+        actorLabel: true,
+        action: true,
+        targetType: true,
+        targetId: true,
+        createdAt: true,
+      },
+    }),
+  ]);
+  return { currentAdmin, admins, auditLogs };
 }

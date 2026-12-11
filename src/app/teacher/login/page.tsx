@@ -19,7 +19,11 @@ export default function TeacherLoginPage() {
       redirect: false,
     });
     if (r?.error) {
-      setError("Invalid Employee ID or password, or the account is inactive.");
+      setError(
+        r.error === "TooManyAttempts"
+          ? "Too many failed attempts. Please try again in 15 minutes."
+          : "Invalid Employee ID or password, or the account is inactive.",
+      );
       setBusy(false);
       return;
     }

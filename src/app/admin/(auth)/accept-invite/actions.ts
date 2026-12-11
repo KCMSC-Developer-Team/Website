@@ -6,6 +6,7 @@ import {
   InvitationPasswordError,
   InvalidInvitationError
 } from "@/lib/invitation";
+import { validatePassword } from "@/lib/password-policy";
 
 export async function acceptInviteAction(formData: FormData) {
   const token = String(formData.get("token") ?? "");
@@ -19,11 +20,9 @@ export async function acceptInviteAction(formData: FormData) {
   if (password !== confirmPassword) {
     redirect(`/admin/accept-invite?token=${encodeURIComponent(token)}&error=password_mismatch`);
   }
-  if (password.length < 10) {
-    redirect(`/admin/accept-invite?token=${encodeURIComponent(token)}&error=password_too_short`);
-  }
-  if (password.length > 100) {
-    redirect(`/admin/accept-invite?token=${encodeURIComponent(token)}&error=password_too_long`);
+  const passwordIssue = validatePassword(password);
+  if (passwordIssue) {
+    redirect(`/admin/accept-invite?token=${encodeURIComponent(token)}&error=weak_password`);
   }
 
   try {

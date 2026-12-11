@@ -20,7 +20,11 @@ export default function LoginForm() {
     });
     setBusy(false);
     if (r?.error) {
-      setError("Login failed. Check your school ID and password, or contact the administration.");
+      setError(
+        r.error === "TooManyAttempts"
+          ? "Too many failed attempts. Please try again in 15 minutes."
+          : "Login failed. Check your school ID and password, or contact the administration.",
+      );
       return;
     }
     router.push("/blogger/dashboard");

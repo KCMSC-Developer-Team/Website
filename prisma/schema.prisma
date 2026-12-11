@@ -256,6 +256,14 @@ model AuditLog {
   user       User?    @relation(fields: [userId], references: [id])
 }
 
+model LoginAttempt {
+  identifier      String   @id
+  failedAttempts  Int      @default(0)
+  windowStartedAt DateTime @default(now())
+  blockedUntil    DateTime?
+  updatedAt       DateTime @updatedAt
+}
+
 enum Role {
   ADMIN
   ADMISSION_OFFICER

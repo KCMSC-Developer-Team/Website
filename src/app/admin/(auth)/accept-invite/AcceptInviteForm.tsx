@@ -45,10 +45,12 @@ export function AcceptInviteForm({
           name="password"
           type="password"
           required
-          minLength={10}
+          minLength={12}
           className="kc-input mt-2"
         />
-        <p className="mt-2 text-sm text-[#69716b]">At least 10 characters.</p>
+        <p className="mt-2 text-sm text-[#69716b]">
+          At least 12 characters, with uppercase, lowercase, a number, and a symbol.
+        </p>
       </div>
       <div>
         <label htmlFor="confirmPassword" className="block text-sm font-medium text-[#414741]">
@@ -59,7 +61,7 @@ export function AcceptInviteForm({
           name="confirmPassword"
           type="password"
           required
-          minLength={10}
+          minLength={12}
           className="kc-input mt-2"
         />
       </div>

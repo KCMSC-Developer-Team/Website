@@ -16,6 +16,14 @@ const BLOGGER_PROTECTED_PREFIXES = [
   "/blogger/articles",
   "/blogger/profile",
 ];
+const IDLE_TIMEOUT_SECONDS = 60 * 60;
+
+function sessionIsIdle(token: { lastActivity?: unknown }) {
+  return (
+    typeof token.lastActivity !== "number" ||
+    Math.floor(Date.now() / 1000) - token.lastActivity > IDLE_TIMEOUT_SECONDS
+  );
+}
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -34,7 +42,7 @@ export async function middleware(request: NextRequest) {
   }
   if (pathname === "/teacher/dashboard" || pathname.startsWith("/teacher/dashboard/")) {
     const token = await getToken({ req: request, secret: process.env.AUTH_SECRET });
-    if (!token || token.role !== "TEACHER") {
+    if (!token || token.role !== "TEACHER" || sessionIsIdle(token)) {
       const loginUrl = request.nextUrl.clone();
       loginUrl.pathname = "/teacher/login";
       return NextResponse.redirect(loginUrl);
@@ -52,7 +60,7 @@ export async function middleware(request: NextRequest) {
     )
   ) {
     const token = await getToken({ req: request, secret: process.env.AUTH_SECRET });
-    if (!token) {
+    if (!token || sessionIsIdle(token)) {
       const loginUrl = request.nextUrl.clone();
       loginUrl.pathname = "/blogger/login";
       return NextResponse.redirect(loginUrl);
@@ -80,7 +88,7 @@ export async function middleware(request: NextRequest) {
       secret: process.env.AUTH_SECRET,
     });
 
-    if (!token) {
+    if (!token || sessionIsIdle(token)) {
       const loginUrl = request.nextUrl.clone();
       loginUrl.pathname = "/admin/login";
       return NextResponse.redirect(loginUrl);

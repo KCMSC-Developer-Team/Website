@@ -2,46 +2,21 @@ import type { AuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { prisma } from "@/lib/db";
 import { verifyPassword } from "@/lib/password";
+import {
+  checkLoginRateLimit,
+  clearLoginAttempts,
+  recordFailedLogin,
+} from "@/lib/login-rate-limit";
 
-/**
- * Phase 3 scope decisions:
- *  - JWT session strategy, not database sessions — there's no need for
- *    server-revocable sessions yet, and it keeps the Prisma schema free
- *    of a Session table. Revisit if "force logout everywhere" becomes a
- *    real requirement later.
- *  - A tiny in-memory rate limiter guards login attempts per email
- *    (see loginAttempts below). This is intentionally simple — a single
- *    serverless instance's memory, reset on redeploy — and should be
- *    replaced with a shared store (e.g. Upstash/Redis) before this goes
- *    to production traffic. Flagged here rather than silently shipped
- *    as if it were production-grade.
- */
+const SESSION_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
+const SESSION_UPDATE_AGE_SECONDS = 15 * 60;
+const IDLE_TIMEOUT_SECONDS = 60 * 60;
 
-const MAX_ATTEMPTS = 5;
-const WINDOW_MS = 15 * 60 * 1000;
-const loginAttempts = new Map<string, { count: number; windowStart: number }>();
-
-function isRateLimited(email: string): boolean {
-  const entry = loginAttempts.get(email);
-  if (!entry) return false;
-  if (Date.now() - entry.windowStart > WINDOW_MS) {
-    loginAttempts.delete(email);
-    return false;
+class SessionExpiredError extends Error {
+  constructor() {
+    super("Session expired due to inactivity.");
+    this.name = "SessionExpiredError";
   }
-  return entry.count >= MAX_ATTEMPTS;
-}
-
-function recordFailedAttempt(email: string) {
-  const entry = loginAttempts.get(email);
-  if (!entry || Date.now() - entry.windowStart > WINDOW_MS) {
-    loginAttempts.set(email, { count: 1, windowStart: Date.now() });
-  } else {
-    entry.count += 1;
-  }
-}
-
-function clearAttempts(email: string) {
-  loginAttempts.delete(email);
 }
 
 export const authOptions: AuthOptions = {
@@ -49,7 +24,11 @@ export const authOptions: AuthOptions = {
   // The project uses AUTH_SECRET consistently across the stack.
   secret: process.env.AUTH_SECRET,
   debug: process.env.NODE_ENV !== "production",
-  session: { strategy: "jwt" },
+  session: {
+    strategy: "jwt",
+    maxAge: SESSION_MAX_AGE_SECONDS,
+    updateAge: SESSION_UPDATE_AGE_SECONDS,
+  },
   pages: {
     signIn: "/admin/login"
   },
@@ -64,7 +43,7 @@ export const authOptions: AuthOptions = {
         if (!credentials?.email || !credentials?.password) return null;
         const email = credentials.email.toLowerCase().trim();
 
-        if (isRateLimited(email)) {
+        if (await checkLoginRateLimit(email)) {
           throw new Error("TooManyAttempts");
         }
 
@@ -80,34 +59,52 @@ export const authOptions: AuthOptions = {
           user.bloggerProfile &&
           credentials.password === user.bloggerProfile.schoolId
         ) {
-          recordFailedAttempt(email);
+          await recordFailedLogin(email);
           return null;
         }
         if (!user) {
-          recordFailedAttempt(email);
+          await recordFailedLogin(email);
           return null;
         }
 
         const valid = await verifyPassword(credentials.password, user.passwordHash);
         if (!valid) {
-          recordFailedAttempt(email);
+          await recordFailedLogin(email);
           return null;
         }
 
-        clearAttempts(email);
+        await clearLoginAttempts(email);
         return { id: user.id, email: user.email, name: user.name, role: user.role };
       }
     })
   ],
   callbacks: {
     async jwt({ token, user }) {
+      const now = Math.floor(Date.now() / 1000);
+      const lastActivity =
+        typeof token.lastActivity === "number" ? token.lastActivity : now;
+
+      if (now - lastActivity > IDLE_TIMEOUT_SECONDS) {
+        throw new SessionExpiredError();
+      }
+
       if (user) {
         token.id = user.id;
         token.role = user.role;
       }
+      if (!token.lastActivity || now - lastActivity >= SESSION_UPDATE_AGE_SECONDS) {
+        token.lastActivity = now;
+      }
       return token;
     },
     async session({ session, token }) {
+      if (
+        typeof token.lastActivity !== "number" ||
+        Math.floor(Date.now() / 1000) - token.lastActivity >
+          IDLE_TIMEOUT_SECONDS
+      ) {
+        throw new SessionExpiredError();
+      }
       if (session.user) {
         session.user.id = token.id as string;
         session.user.email = token.email as string;

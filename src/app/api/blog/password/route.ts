@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
 import { prisma } from "@/lib/db";
 import { hashPassword, verifyPassword } from "@/lib/password";
+import { validatePassword } from "@/lib/password-policy";
 import { z } from "zod";
 
 export async function POST(req: Request) {
@@ -12,11 +13,11 @@ export async function POST(req: Request) {
   }
 
   const parsed = z
-    .object({ current: z.string().min(1), next: z.string().min(10).max(100) })
+    .object({ current: z.string().min(1), next: z.string().min(12).max(100) })
     .safeParse(await req.json());
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "New password must be between 10 and 100 characters." },
+      { error: "New password must be between 12 and 100 characters." },
       { status: 400 }
     );
   }
@@ -31,9 +32,9 @@ export async function POST(req: Request) {
       { status: 400 }
     );
   }
-  if (parsed.data.next === user.bloggerProfile?.schoolId) {
+  if (validatePassword(parsed.data.next, user.bloggerProfile?.schoolId)) {
     return NextResponse.json(
-      { error: "Your school ID cannot be used as your password." },
+      { error: "Use a stronger password that does not match your school ID." },
       { status: 400 }
     );
   }

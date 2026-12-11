@@ -59,7 +59,7 @@ export default function PasswordForm() {
         <input
           name="next"
           type="password"
-          minLength={10}
+          minLength={12}
           maxLength={100}
           required
           autoComplete="new-password"
@@ -67,7 +67,7 @@ export default function PasswordForm() {
           className={inputClass}
         />
         <span id="password-requirement" className="mt-1.5 block text-xs font-normal text-[#7b857d]">
-          Use at least 10 characters.
+          Use at least 12 characters with uppercase, lowercase, a number, and a symbol.
         </span>
       </label>
       {error && (
