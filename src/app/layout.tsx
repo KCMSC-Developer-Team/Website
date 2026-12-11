@@ -4,6 +4,7 @@ import "lenis/dist/lenis.css";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/noto-serif-bengali";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
+import { ScrollToTop } from "@/components/motion/ScrollToTop";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://kcmsc.edu.bd"),
@@ -35,6 +36,7 @@ export default function RootLayout({
     <html lang="en">
       <body>
         <SmoothScroll />
+        <ScrollToTop />
         {children}
       </body>
     </html>
