@@ -357,12 +357,18 @@ export function Navbar({ locale }: { locale: Locale }) {
 
   useEffect(() => {
     let frame = 0;
+    const mobileViewport = window.matchMedia("(max-width: 640px)");
+
     const updateScrollControls = () => {
       frame = 0;
       const currentY = Math.max(0, window.scrollY);
       const delta = currentY - lastScrollY.current;
 
-      if (currentY <= 8) {
+      if (mobileViewport.matches) {
+        setShowTopbar(true);
+        scrollDirection.current = null;
+        directionDistance.current = 0;
+      } else if (currentY <= 8) {
         scrollDirection.current = null;
         directionDistance.current = 0;
         setShowTopbar(true);
@@ -384,14 +390,16 @@ export function Navbar({ locale }: { locale: Locale }) {
     };
     const initialY = Math.max(0, window.scrollY);
     lastScrollY.current = initialY;
-    setShowTopbar(initialY <= 8);
+    setShowTopbar(mobileViewport.matches || initialY <= 8);
     const scheduleUpdate = () => {
       if (!frame) frame = requestAnimationFrame(updateScrollControls);
     };
     updateScrollControls();
     window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    mobileViewport.addEventListener("change", scheduleUpdate);
     return () => {
       window.removeEventListener("scroll", scheduleUpdate);
+      mobileViewport.removeEventListener("change", scheduleUpdate);
       if (frame) cancelAnimationFrame(frame);
     };
   }, []);

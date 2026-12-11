@@ -1289,6 +1289,34 @@ body {
 }
 
 @media (max-width: 640px) {
+  .kc-site-header {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: #fffdf8 !important;
+    transition: none;
+  }
+  .kc-site-header.is-topbar-hidden {
+    background: #fffdf8 !important;
+  }
+  .kc-site-header.is-topbar-hidden .kc-navbar-title,
+  .kc-site-header.is-topbar-hidden .kc-navbar-menu,
+  .kc-site-header.is-topbar-hidden [role="group"][aria-label="Language"] button {
+    color: #124c36;
+  }
+  .kc-site-header.is-topbar-hidden .kc-navbar-menu {
+    border-color: #d9d8cf;
+  }
+  .kc-topbar,
+  .kc-topbar.is-hidden {
+    height: 38px;
+    transition: none;
+  }
+  .kc-topbar-content,
+  .kc-topbar.is-hidden .kc-topbar-content {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
   .kc-navbar-inner {
     height: 56px;
     padding-right: 10px;
