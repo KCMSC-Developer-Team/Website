@@ -7,7 +7,7 @@ import {
 } from "@/lib/complaint-config";
 
 const fieldClass =
-  "mt-2 w-full rounded-lg border border-[#d9d8cf] bg-white px-3 py-3 text-sm text-[#242824] outline-none transition focus:border-[#176b45] focus:ring-2 focus:ring-[#176b45]/10";
+  "mt-1.5 w-full rounded-lg border border-[#d9d8cf] bg-white px-3 py-2.5 text-sm text-[#242824] outline-none transition focus:border-[#176b45] focus:ring-2 focus:ring-[#176b45]/10 sm:mt-2 sm:py-3";
 
 export function ComplaintSubmissionForm({ locale }: { locale: "en" | "bn" }) {
   const formRef = useRef<HTMLFormElement>(null);
@@ -49,11 +49,11 @@ export function ComplaintSubmissionForm({ locale }: { locale: "en" | "bn" }) {
 
   if (referenceId) {
     return (
-      <section className="rounded-xl border border-[#b8d3c2] bg-[#f4faf6] p-6 sm:p-8" aria-live="polite">
+      <section className="rounded-xl border border-[#b8d3c2] bg-[#f4faf6] p-4 sm:p-8" aria-live="polite">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#176b45]">
           Submission complete
         </p>
-        <h2 className="mt-3 font-heading text-3xl text-[#124c36]">
+        <h2 className="mt-3 font-heading text-2xl text-[#124c36] sm:text-3xl">
           Thank You for Sharing Your Concern
         </h2>
         <p className="mt-4 max-w-2xl text-sm leading-7 text-[#4f5952]">
@@ -84,27 +84,27 @@ export function ComplaintSubmissionForm({ locale }: { locale: "en" | "bn" }) {
 
   if (!started) {
     return (
-      <section className="space-y-6" aria-labelledby="complaint-terms-heading">
-        <div className="rounded-xl border border-[#d9d8cf] bg-[#f7f5ef] p-5 sm:p-6">
+      <section className="space-y-4 sm:space-y-6" aria-labelledby="complaint-terms-heading">
+        <div className="rounded-xl border border-[#d9d8cf] bg-[#f7f5ef] p-4 sm:p-6">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#176b45]">
             Review before continuing
           </p>
-          <h2 id="complaint-terms-heading" className="mt-2 font-heading text-2xl text-[#124c36]">
+          <h2 id="complaint-terms-heading" className="mt-2 font-heading text-xl text-[#124c36] sm:text-2xl">
             Reporting Rules and Terms
           </h2>
-          <ul className="mt-4 list-disc space-y-3 pl-5 text-sm leading-7 text-[#59615b]">
+          <ul className="mt-3 list-disc space-y-2 pl-5 text-xs leading-6 text-[#59615b] sm:mt-4 sm:space-y-3 sm:text-sm sm:leading-7">
             <li>Describe what happened clearly, factually, and in your own words.</li>
             <li>Include the date, location, and relevant roles when you know them.</li>
-            <li>Clearly distinguish your personal experience from information you heard from others.</li>
-            <li>Do not include unsupported accusations, insults, offensive language, or unnecessary personal information.</li>
-            <li>Formal language and supporting evidence are not required.</li>
-            <li>Do not submit a complaint on behalf of someone else without clearly stating that fact.</li>
+            <li className="hidden sm:list-item">Clearly distinguish your personal experience from information you heard from others.</li>
+            <li className="hidden sm:list-item">Do not include unsupported accusations, insults, offensive language, or unnecessary personal information.</li>
+            <li className="hidden sm:list-item">Formal language and supporting evidence are not required.</li>
+            <li className="hidden sm:list-item">Do not submit a complaint on behalf of someone else without clearly stating that fact.</li>
           </ul>
         </div>
 
-        <div className="rounded-xl border border-[#e2d7b6] bg-[#fffaf0] p-5 sm:p-6">
-          <h3 className="font-heading text-xl text-[#684e16]">Privacy and submission terms</h3>
-          <p className="mt-3 text-sm leading-7 text-[#6b6047]">
+        <div className="rounded-xl border border-[#e2d7b6] bg-[#fffaf0] p-4 sm:p-6">
+          <h3 className="font-heading text-lg text-[#684e16] sm:text-xl">Privacy and submission terms</h3>
+          <p className="mt-2 text-xs leading-6 text-[#6b6047] sm:mt-3 sm:text-sm sm:leading-7">
             This form does not request your name, phone number, email address,
             account identity, student ID, or registration ID. Complaint records
             are available only to authorized administrators. Standard hosting and
@@ -112,7 +112,7 @@ export function ComplaintSubmissionForm({ locale }: { locale: "en" | "bn" }) {
             service, but that data is not added to the complaint record. Absolute
             anonymity cannot be guaranteed across every external network or device.
           </p>
-          <p className="mt-3 text-sm leading-7 text-[#6b6047]">
+          <p className="mt-2 hidden text-sm leading-7 text-[#6b6047] sm:block sm:mt-3">
             By continuing, you confirm that the information you provide is accurate
             to the best of your knowledge and that you will avoid unnecessary
             personal information.
@@ -122,7 +122,7 @@ export function ComplaintSubmissionForm({ locale }: { locale: "en" | "bn" }) {
         <button
           type="button"
           onClick={() => setStarted(true)}
-          className="min-h-12 rounded-lg bg-[#176b45] px-6 py-3 text-sm font-semibold text-white"
+          className="min-h-12 w-full rounded-lg bg-[#176b45] px-5 py-3 text-sm font-semibold text-white sm:w-auto sm:px-6"
         >
           I Understand — Start Anonymous Complaint
         </button>
@@ -131,7 +131,7 @@ export function ComplaintSubmissionForm({ locale }: { locale: "en" | "bn" }) {
   }
 
   return (
-    <form ref={formRef} onSubmit={submit} className="space-y-6" noValidate={false}>
+    <form ref={formRef} onSubmit={submit} className="space-y-4 sm:space-y-6" noValidate={false}>
       <div className="hidden" aria-hidden="true">
         <label>
           Website
@@ -139,7 +139,7 @@ export function ComplaintSubmissionForm({ locale }: { locale: "en" | "bn" }) {
         </label>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
         <label className="text-sm font-medium text-[#303830]">
           Complaint Category <span className="text-[#9a2f24]">*</span>
           <select name="category" required defaultValue="" className={fieldClass}>
@@ -165,7 +165,7 @@ export function ComplaintSubmissionForm({ locale }: { locale: "en" | "bn" }) {
           required
           minLength={20}
           maxLength={5000}
-          rows={8}
+          rows={6}
           className={fieldClass}
           aria-describedby="description-help"
         />
@@ -174,7 +174,7 @@ export function ComplaintSubmissionForm({ locale }: { locale: "en" | "bn" }) {
         </span>
       </label>
 
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
         <label className="text-sm font-medium text-[#303830]">
           Location / Department
           <input name="locationDepartment" maxLength={180} className={fieldClass} />
@@ -206,11 +206,11 @@ export function ComplaintSubmissionForm({ locale }: { locale: "en" | "bn" }) {
         </p>
       ) : null}
 
-      <div className="border-t border-[#d9d8cf] pt-6">
+      <div className="border-t border-[#d9d8cf] pt-5 sm:pt-6">
         <button
           type="submit"
           disabled={busy}
-          className="min-h-11 rounded-lg bg-[#176b45] px-6 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
+          className="min-h-11 w-full rounded-lg bg-[#176b45] px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:px-6"
         >
           {busy ? "Submitting securely…" : "Submit Anonymous Complaint"}
         </button>

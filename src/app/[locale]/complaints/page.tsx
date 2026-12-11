@@ -21,15 +21,17 @@ export default async function ComplaintPage({
   return (
     <>
       <section className="border-b border-[#d9d8cf] bg-[#f7f5ef]">
-        <div className="mx-auto max-w-content px-6 py-14 sm:py-18">
+        <div className="mx-auto max-w-content px-4 py-8 sm:px-6 sm:py-14 lg:py-18">
           <p className="kc-classic-kicker">Confidential reporting</p>
-          <h1 className="kc-classic-title mt-4">Submit an Anonymous Complaint</h1>
-          <p className="mt-6 max-w-3xl text-base leading-8 text-[#59615b]">
+          <h1 className="kc-classic-title mt-3 !text-[2rem] sm:mt-4 sm:!text-[clamp(2.15rem,4.4vw,4.25rem)]">
+            Submit an Anonymous Complaint
+          </h1>
+          <p className="mt-4 max-w-3xl text-sm leading-7 text-[#59615b] sm:mt-6 sm:text-base sm:leading-8">
             Your voice matters. If you have experienced or witnessed harassment,
             misconduct, unfair treatment, issues involving teachers or staff,
             service-related problems, or any other concern, you can report it here.
           </p>
-          <p className="mt-4 max-w-3xl text-sm leading-7 text-[#69716b]">
+          <p className="mt-3 hidden max-w-3xl text-sm leading-7 text-[#69716b] sm:block sm:mt-4">
             This reporting system is designed to protect your privacy. You are not
             required to provide your name, phone number, email address, account
             information, or other personal identification.
@@ -37,20 +39,20 @@ export default async function ComplaintPage({
         </div>
       </section>
 
-      <section className="mx-auto max-w-content px-6 py-12 sm:py-16">
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <div className="rounded-xl border border-[#d9d8cf] bg-[#fffdf8] p-5 sm:p-8">
-            <h2 className="font-heading text-2xl text-[#124c36]">Complaint Form</h2>
-            <p className="mt-2 text-sm leading-6 text-[#69716b]">
+      <section className="mx-auto max-w-content px-4 py-7 sm:px-6 sm:py-12 lg:py-16">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8">
+          <div className="rounded-xl border border-[#d9d8cf] bg-[#fffdf8] p-4 sm:p-8">
+            <h2 className="font-heading text-xl text-[#124c36] sm:text-2xl">Complaint Form</h2>
+            <p className="mt-2 text-xs leading-5 text-[#69716b] sm:text-sm sm:leading-6">
               Review the reporting rules and terms first. The complaint form will
               open only after you choose to continue.
             </p>
-            <div className="mt-7">
+            <div className="mt-5 sm:mt-7">
               <ComplaintSubmissionForm locale={locale} />
             </div>
           </div>
 
-          <aside className="space-y-6">
+          <aside className="hidden space-y-6 lg:block">
             <section className="rounded-xl border border-[#b8d3c2] bg-[#f4faf6] p-5">
               <h2 className="font-heading text-xl text-[#124c36]">Anonymous Reporting</h2>
               <ul className="mt-4 space-y-3 text-sm leading-6 text-[#4f5952]">
